@@ -1,4 +1,4 @@
-# Live Server Speed Edition 1.3.0
+# Live Server Speed Edition 1.3.1
 
 Local previews for static HTML, PHP and JavaScript/TypeScript development servers, with live editing, browser previews and a VS Code WebView.
 
