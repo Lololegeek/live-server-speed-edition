@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `live-server-se install-extension` installs or updates the VS Code extension through `code --install-extension`. It finds VS Code, VS Code Insiders, Cursor or VSCodium on PATH or in their usual install folders, and `--vsix` installs a downloaded file.
+
+### Documentation
+
+- The CLI is on npm as `live-server-se`; the docs and the website recommend `npm install -g live-server-se` and explain when npx fits.
+
 ## 1.3.0
 
 This release incorporates the existing 1.3.0 work from PR #2 and replaces the duplicated preview implementation with shared modules.

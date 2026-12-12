@@ -7,6 +7,7 @@ import { openBrowser } from "./browser";
 import { launch } from "../runtime/launch";
 import { entryUrl } from "../core/paths";
 import { Running } from "../core/types";
+import { installExtension } from "./extension/command";
 
 export interface Started {
   url: string;
@@ -25,7 +26,8 @@ function friendly(error: unknown): string {
 
 /**
  * Starts the server for the given arguments. Returns undefined when the run
- * only printed help or the version, and throws after reporting any error.
+ * only printed help or the version, or ran install-extension, and throws
+ * after reporting any error.
  */
 export async function run(
   argv: string[],
@@ -33,6 +35,10 @@ export async function run(
 ): Promise<Started | undefined> {
   let reporter: Reporter = textReporter(false);
   try {
+    if (argv[0] === "install-extension") {
+      process.exitCode = await installExtension(argv.slice(1));
+      return undefined;
+    }
     const args = parseArgs(argv);
     reporter = args.json ? jsonReporter(args.quiet) : textReporter(args.quiet);
     if (args.help) {

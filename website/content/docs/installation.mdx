@@ -16,11 +16,22 @@ The CLI is published on npm as [`live-server-se`](https://www.npmjs.com/package/
 <Tabs items={['From npm', 'From a clone', 'From the installed extension']}>
 <Tab value="From npm">
 
+**Recommended: install it globally.**
+
 ```bash
-npx live-server-se --version        # run it without installing
-npm install -g live-server-se       # or keep it on your PATH
+npm install -g live-server-se
 live-server-se --version
 ```
+
+The command is then on your `PATH`, starts at once from any folder, and stays on the version you installed until you run `npm install -g live-server-se` again to update it.
+
+**npx is for a quick try.**
+
+```bash
+npx --yes live-server-se --version
+```
+
+npx downloads the package into npm's cache, asks you to confirm before the first run (`--yes` skips that question in scripts and CI), and starts more slowly than a global install.
 
 </Tab>
 <Tab value="From a clone">
@@ -55,3 +66,7 @@ The folder name follows the installed version.
 
 </Tab>
 </Tabs>
+
+## Extension from the command line
+
+Once the CLI is installed, `live-server-se install-extension` installs or updates the VS Code extension. See [Install the extension](/docs/cli/install-extension).

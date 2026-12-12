@@ -2,9 +2,11 @@ export const USAGE = `Live Server Speed Edition — command line mode
 
 Usage:
   live-server-se [folder] [options]
+  live-server-se install-extension [--editor <name>] [--vsix <file>]
 
 Serves [folder] (default: current folder) with live reload, without VS Code.
-Press Ctrl+C to stop.
+Press Ctrl+C to stop. install-extension installs or updates the VS Code
+extension (see live-server-se install-extension --help).
 
 Server:
   -p, --port <n>         Port to listen on (default 5500, 0 = any free port)
@@ -48,4 +50,5 @@ Examples:
   live-server-se --port 0 --no-open --json      # agents: read the "url" field
   live-server-se . --php
   live-server-se . --script dev --upstream http://localhost:5173
+  live-server-se install-extension
 `;

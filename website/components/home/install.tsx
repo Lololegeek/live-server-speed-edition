@@ -66,7 +66,10 @@ export function Install({ blocks }: { blocks: Record<'npm' | 'unix' | 'windows' 
       </div>
       <Tabs.Content value="npm" className="space-y-3">
         <p className="text-sm text-fd-muted-foreground">
-          Node.js 18 or newer is all it needs. The package has no dependencies.
+          <strong className="font-medium text-fd-foreground">Recommended: install it globally.</strong> The command
+          starts at once from any folder and stays on the version you chose until you install again. npx downloads the
+          package to npm&apos;s cache and asks before its first run, so keep it for a quick try, with{' '}
+          <code className="font-mono text-fd-foreground">--yes</code> in scripts. Node.js 18 or newer, no dependencies.
         </p>
         {blocks.npm}
       </Tabs.Content>
