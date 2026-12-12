@@ -1,11 +1,14 @@
 name: Publish CLI
 # Publishes the live-server-se package to npm when a version tag is pushed:
 #   git tag v1.3.0 && git push origin v1.3.0
+# It can also be started from the Actions tab (Run workflow) on main, which
+# publishes the version in packages/cli/package.json.
 # Authenticates with the NPM_TOKEN repository secret. Once npm trusted
 # publishing is set up for this workflow, the secret can be deleted.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write
@@ -23,7 +26,10 @@ jobs:
       # Trusted publishing needs npm 11.5.1 or newer.
       - run: npm install -g npm@latest
       - run: npm ci
-      - run: node packages/cli/scripts/check-tag.mjs
+      - if: github.event_name == 'push'
+        run: node packages/cli/scripts/check-tag.mjs
+      - if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: echo "Run this workflow from main." && exit 1
       - run: npm test
       - run: npm run bundle
       - run: npm run smoke
