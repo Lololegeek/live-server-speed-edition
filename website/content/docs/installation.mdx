@@ -1,0 +1,48 @@
+---
+title: Installation
+description: Install the VS Code extension, or build the live-server-se command.
+---
+
+## VS Code extension
+
+Search for **Live Server Speed Edition** in the Extensions view, or install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Lololegeek.live-server-speed-edition). VS Code 1.85 or newer is required.
+
+Nothing else is downloaded for you. Install PHP yourself for PHP projects, and run `npm install` in framework projects before starting them.
+
+## Command line
+
+The CLI ships inside the extension and can also be built from the repository. It needs Node.js 18 or newer.
+
+<Tabs items={['From a clone', 'From the installed extension']}>
+<Tab value="From a clone">
+
+```bash
+git clone https://github.com/Lololegeek/live-server-speed-edition
+cd live-server-speed-edition
+npm ci
+npm run bundle
+npm link
+live-server-se --version
+```
+
+`npm link` puts `live-server-se` on your `PATH`. Without it, run `node dist/cli.js`.
+
+</Tab>
+<Tab value="From the installed extension">
+
+The extension folder contains a self-contained `dist/cli.js` that needs no `node_modules`.
+
+```bash
+# macOS / Linux
+node ~/.vscode/extensions/lololegeek.live-server-speed-edition-1.3.0/dist/cli.js --help
+```
+
+```powershell
+# Windows
+node "$env:USERPROFILE\.vscode\extensions\lololegeek.live-server-speed-edition-1.3.0\dist\cli.js" --help
+```
+
+The folder name follows the installed version.
+
+</Tab>
+</Tabs>

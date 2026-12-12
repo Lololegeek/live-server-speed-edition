@@ -1,0 +1,34 @@
+name: Publish CLI
+# Publishes the live-server-se package to npm when a version tag is pushed:
+#   git tag v1.3.0 && git push origin v1.3.0
+# Authenticates with the NPM_TOKEN repository secret. Once npm trusted
+# publishing is set up for this workflow, the secret can be deleted.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: node packages/cli/scripts/check-tag.mjs
+      - run: npm test
+      - run: npm run bundle
+      - run: npm run smoke
+        working-directory: packages/cli
+      - run: npm publish --provenance --access public
+        working-directory: packages/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

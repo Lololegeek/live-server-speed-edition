@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* Brand colours from the extension icon: HTML5 orange on a dark slate. */
+:root {
+  --color-fd-primary: oklch(0.64 0.2 38);
+  --color-fd-primary-foreground: oklch(0.99 0 0);
+  --brand-glow: oklch(0.7 0.19 42 / 0.35);
+}
+.dark {
+  --color-fd-background: oklch(0.17 0.018 250);
+  --color-fd-card: oklch(0.2 0.02 250);
+  --color-fd-popover: oklch(0.21 0.02 250);
+  --color-fd-secondary: oklch(0.23 0.02 250);
+  --color-fd-muted: oklch(0.23 0.02 250);
+  --color-fd-accent: oklch(0.26 0.022 250);
+  --color-fd-border: oklch(0.3 0.02 250 / 0.8);
+  --color-fd-primary: oklch(0.7 0.19 42);
+  --color-fd-primary-foreground: oklch(0.16 0.02 250);
+}
+
+@theme {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --animate-scan: scan 2.4s linear infinite;
+  @keyframes scan {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Shiki dual themes */
+.shiki-block .shiki,
+.shiki-block .shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki-block .shiki,
+.dark .shiki-block .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* Dotted grid used behind the hero */
+.bg-grid {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--color-fd-foreground) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--color-fd-primary) 35%, transparent);
+}

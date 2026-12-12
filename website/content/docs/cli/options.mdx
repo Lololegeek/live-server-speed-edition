@@ -1,0 +1,60 @@
+---
+title: Options
+description: Every flag accepted by live-server-se.
+---
+
+Options accept `--name value` and `--name=value`. Repeatable options can be given several times or as a comma-separated list.
+
+## Server
+
+| Option                   | Default      | Description                                                                        |
+| ------------------------ | ------------ | ---------------------------------------------------------------------------------- |
+| `[folder]`               | `.`          | Folder to serve                                                                    |
+| `-p, --port <n>`         | `5500`       | Port to listen on. `0` picks any free port                                         |
+| `--host <address>`       | `127.0.0.1`  | Address to bind                                                                    |
+| `--lan`                  | off          | Listen on `0.0.0.0` and protect access with a private token in the printed URL     |
+| `-e, --entry <file>`     | `index.html` | Page to open, relative to the folder. `index.php` with `--php`                     |
+| `--https`                | off          | Serve over HTTPS. A self-signed certificate is cached in `~/.live-server-se/certs` |
+| `--cert <file>`          |              | PEM certificate, used with `--key` and `--https`                                   |
+| `--key <file>`           |              | PEM private key, used with `--cert` and `--https`                                  |
+| `--header "Name: value"` |              | Add a response header. Repeatable                                                  |
+| `--no-spa`               | SPA on       | Return 404 for unknown routes instead of `index.html`                              |
+
+## Runtimes
+
+Only one of `--php`, `--proxy` and `--script` can be used at a time. Without any of them the folder is served as static files.
+
+| Option             | Default | Description                                                        |
+| ------------------ | ------- | ------------------------------------------------------------------ |
+| `--php`            | off     | Execute PHP through the PHP built-in server                        |
+| `--php-path <bin>` | `php`   | PHP executable                                                     |
+| `--proxy <url>`    |         | Put live reload in front of a server you already run on localhost  |
+| `--script <name>`  |         | Run a `package.json` script, for example `dev`. Needs `--upstream` |
+| `--upstream <url>` |         | Localhost URL the script listens on                                |
+| `--pm <name>`      | `npm`   | `npm`, `pnpm`, `yarn` or `bun`                                     |
+
+`--proxy` and `--upstream` only accept `http(s)://localhost`, `127.0.0.1` or `[::1]` URLs.
+
+## Reload
+
+| Option            | Default   | Description                                                    |
+| ----------------- | --------- | -------------------------------------------------------------- |
+| `--ignore <glob>` |           | Paths that never trigger a reload. Repeatable                  |
+| `--ext <list>`    | all files | Only reload for these extensions, for example `html,css,js`    |
+| `--debounce <ms>` | `50`      | Wait this long after the last change before reloading          |
+| `--poll`          | off       | Poll for changes. Useful on network drives, WSL and containers |
+| `--no-watch`      | watching  | Serve without watching files                                   |
+
+`node_modules`, `.git`, `.vscode`, `vendor`, `*.tmp` and `*~` are always ignored.
+
+## Output
+
+| Option           | Default | Description                                                              |
+| ---------------- | ------- | ------------------------------------------------------------------------ |
+| `-o, --open`     | on      | Open the default browser                                                 |
+| `--no-open`      |         | Do not open a browser                                                    |
+| `--json`         | off     | One JSON object per line on stdout. See [AI agents](/docs/cli/ai-agents) |
+| `--log-requests` | off     | Log every HTTP request. Errors are always logged                         |
+| `-q, --quiet`    | off     | Only print the URL and errors                                            |
+| `-v, --version`  |         | Print the version                                                        |
+| `-h, --help`     |         | Print the help                                                           |

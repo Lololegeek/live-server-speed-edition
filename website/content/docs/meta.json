@@ -1,0 +1,21 @@
+{
+  "title": "Live Server SE",
+  "pages": [
+    "---Start---",
+    "index",
+    "installation",
+    "---Command line---",
+    "cli/index",
+    "cli/options",
+    "cli/runtimes",
+    "cli/ai-agents",
+    "---VS Code extension---",
+    "extension/runtimes",
+    "extension/live-editing",
+    "extension/sessions",
+    "extension/network",
+    "extension/dev-tools",
+    "extension/settings",
+    "extension/commands"
+  ]
+}
