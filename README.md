@@ -47,6 +47,37 @@ Choose **Localhost only** for local previews or **Local network** for phone test
 
 HTTPS accepts a configured certificate/key pair or generates a cached self-signed certificate for localhost. Browsers may require accepting that certificate; the WebView may reject it. For HTTPS WebView/mobile testing, supply a certificate trusted by the client and valid for the URL you use. Content Security Policy from upstream applications is preserved; restrictive policies can block injected reload code.
 
+## Command line (CLI)
+
+The same server runs without VS Code, for terminals, scripts and AI coding agents. Build it once from a clone:
+
+```sh
+npm ci
+npm run bundle
+npm link          # optional: puts live-server-se on your PATH
+```
+
+If the extension is installed, the CLI is also inside it: `node <extensions folder>/lololegeek.live-server-speed-edition-<version>/dist/cli.js`.
+
+```sh
+live-server-se                                   # serve the current folder on port 5500 and open the browser
+live-server-se ./site --port 8080 --no-open
+live-server-se . --php                           # PHP built-in server behind live reload
+live-server-se . --proxy http://localhost:3000   # live reload in front of your own localhost server
+live-server-se . --script dev --upstream http://localhost:5173
+```
+
+Run `live-server-se --help` for every option: `--port` (0 picks a free port), `--host`, `--lan` (local network with a private access token), `--entry`, `--https` with optional `--cert`/`--key`, `--header`, `--no-spa`, `--ignore`, `--ext`, `--debounce`, `--poll`, `--no-watch`, `--log-requests`, `--quiet` and `--json`. Self-signed certificates are cached in `~/.live-server-se/certs`. Ctrl+C or a termination signal stops the server and any process it started.
+
+For agents and scripts, use `--no-open --json`: stdout then carries one JSON object per line, and the first `ready` event holds the URL.
+
+```sh
+live-server-se --port 0 --no-open --json
+{"event":"ready","time":"…","url":"http://127.0.0.1:41234/index.html","root":"/work/site","mode":"static"}
+```
+
+Without `--json`, the URL is the only line on stdout and logs go to stderr. The exit code is 1 when the server cannot start, for example when the port is taken.
+
 ## Settings
 
 | Setting (`liveServerSpeed.*`) | Purpose |
@@ -81,7 +112,7 @@ npm run package
 
 Tests cover static routing, traversal/symlink protection, WebSockets, watcher cleanup, port collisions, HEAD metadata, framework HMR proxying, live editing copies, PHP execution (requires PHP CLI), and Vite React TSX transforms. CI runs on Windows/Linux with Node 20/22 and PHP 8.3 and packages a VSIX artifact.
 
-The code is divided into commands, configuration, lifecycle, networking/path validation, static gateway, reload client, proxying, TLS, process supervision, temporary live editing copies and UI modules.
+The code is divided into commands, command line (`src/cli`), configuration, lifecycle, networking/path validation, static gateway, reload client, proxying, TLS, process supervision, temporary live editing copies and UI modules.
 
 MIT — [Lololegeek](https://github.com/Lololegeek).
 

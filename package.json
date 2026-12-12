@@ -31,6 +31,9 @@
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
+  "bin": {
+    "live-server-se": "./dist/cli.js"
+  },
   "contributes": {
     "commands": [
       {
@@ -385,10 +388,13 @@
     "vscode:prepublish": "npm run bundle",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "npm run compile && node --test test/extension.test.cjs test/server.test.cjs",
+    "test": "npm run compile && node --test test/extension.test.cjs test/server.test.cjs test/cli.test.cjs",
     "check": "tsc -p . --noEmit",
     "package": "vsce package --no-dependencies",
-    "bundle": "npm run compile && esbuild src/extension.ts --bundle --platform=node --target=node18 --external:vscode --external:fsevents --outfile=dist/extension.js",
+    "bundle": "npm run compile && npm run bundle:extension && npm run bundle:cli",
+    "bundle:extension": "esbuild src/extension.ts --bundle --platform=node --target=node18 --external:vscode --external:fsevents --outfile=dist/extension.js",
+    "bundle:cli": "esbuild src/cli/index.ts --bundle --platform=node --target=node18 --external:fsevents --outfile=dist/cli.js",
+    "cli": "node dist/cli/index.js",
     "benchmark": "npm run compile && node scripts/benchmark.cjs"
   },
   "devDependencies": {

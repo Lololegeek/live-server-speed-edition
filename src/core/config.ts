@@ -5,6 +5,7 @@ import { inside } from "./paths";
 import { certificate } from "../server/tls";
 import { Launch } from "./types";
 import { RuntimeOptions } from "../runtime/launch";
+import { validateHeaders } from "./headers";
 export function config(
   spec: Launch,
   context: vscode.ExtensionContext,
@@ -14,10 +15,7 @@ export function config(
     "liveServerSpeed",
     vscode.Uri.file(spec.workspace),
   );
-  const headers = c.get<Record<string, string>>("headers", {});
-  for (const [k, v] of Object.entries(headers))
-    if (!/^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(k) || /[\r\n]/.test(v))
-      throw new Error("Invalid response header: " + k);
+  const headers = validateHeaders(c.get<Record<string, string>>("headers", {}));
   return {
     injectedFiles: c.get<string[]>("injectedFiles", []).map((file) => {
       const target = path.resolve(spec.workspace, file);

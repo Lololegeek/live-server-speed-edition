@@ -15,6 +15,7 @@ This release incorporates the existing 1.3.0 work from PR #2 and replaces the du
 
 ### Added
 
+- Command line mode (`live-server-se`): serves a folder outside VS Code with the same gateway and runtimes (static, PHP, proxy, package scripts), `--no-open` and `--json` output for scripts and AI agents.
 - PHP CLI runtime with executable PHP responses and reload for PHP/HTML/CSS/JS edits.
 - Unsaved live editing through an isolated temporary project copy for PHP and managed framework scripts.
 - Generic npm/pnpm/Yarn/Bun development script runner, local upstream attachment and WebSocket HMR forwarding.

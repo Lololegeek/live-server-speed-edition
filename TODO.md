@@ -15,7 +15,7 @@ The original main-branch roadmap is preserved below, with its current implementa
 
 ## Original main-branch ideas still open
 
-- [ ] Standalone CLI mode using the shared gateway/runtime modules.
+- [x] Standalone CLI mode using the shared gateway/runtime modules (`live-server-se`).
 - [x] Real Back navigation throughout the configuration wizard.
 - [x] Optional custom CSS/JS injection with explicit file selection and CSP handling.
 - [x] Multiple simultaneous server instances per VS Code window.

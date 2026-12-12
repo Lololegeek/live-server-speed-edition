@@ -90,7 +90,9 @@ export async function launch(
       host: spec.host,
       upstream,
       protectFiles: spec.mode === "php",
-      watchFiles: spec.mode !== "framework" || options.nativeHmr === false,
+      watchFiles:
+        options.watchFiles !== false &&
+        (spec.mode !== "framework" || options.nativeHmr === false),
     });
     return {
       url: server.url,
