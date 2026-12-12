@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -46,12 +47,8 @@ try {
     encoding: "utf8",
   }).trim();
   const expected = JSON.parse(
-    execFileSync(npm, ["pkg", "get", "version"], {
-      cwd: pkg,
-      encoding: "utf8",
-      shell: process.platform === "win32",
-    }),
-  );
+    readFileSync(join(pkg, "package.json"), "utf8"),
+  ).version;
   if (version !== expected)
     throw new Error(`--version printed ${version}, expected ${expected}`);
 
