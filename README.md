@@ -49,15 +49,20 @@ HTTPS accepts a configured certificate/key pair or generates a cached self-signe
 
 ## Command line (CLI)
 
-The same server runs without VS Code, for terminals, scripts and AI coding agents. Build it once from a clone:
+The same server runs without VS Code, for terminals, scripts and AI coding agents. It is published on npm as [`live-server-se`](https://www.npmjs.com/package/live-server-se) and needs Node.js 18 or newer.
+
+**Recommended: install it globally.** The command is then on your PATH, starts at once from any folder and stays on the version you installed until you run the same command again to update it.
 
 ```sh
-npm ci
-npm run bundle
-npm link          # optional: puts live-server-se on your PATH
+npm install -g live-server-se
+live-server-se --version
 ```
 
-If the extension is installed, the CLI is also inside it: `node <extensions folder>/lololegeek.live-server-speed-edition-<version>/dist/cli.js`.
+**npx is for a quick try.** `npx live-server-se` downloads the package into npm's cache, asks you to confirm the first time and starts more slowly. In scripts and CI, write `npx --yes live-server-se` so it never waits for that question.
+
+`live-server-se install-extension` installs or updates the VS Code extension through the editor's own `code --install-extension`. It finds VS Code, VS Code Insiders, Cursor or VSCodium on PATH or in their usual install folders; pick one with `--editor`, or install a downloaded file with `--vsix <file>`.
+
+If the extension is installed, the CLI is also inside it: `node <extensions folder>/lololegeek.live-server-speed-edition-<version>/dist/cli.js`. From a clone, `npm ci`, `npm run bundle` and `npm link` build it and put it on your PATH.
 
 ```sh
 live-server-se                                   # serve the current folder on port 5500 and open the browser

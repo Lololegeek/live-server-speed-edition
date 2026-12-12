@@ -9,6 +9,7 @@
     "cli/options",
     "cli/runtimes",
     "cli/ai-agents",
+    "cli/install-extension",
     "---VS Code extension---",
     "extension/runtimes",
     "extension/live-editing",

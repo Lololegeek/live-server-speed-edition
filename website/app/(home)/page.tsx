@@ -49,6 +49,11 @@ for await (const line of createInterface({ input: server.stdout })) {
 server.kill('SIGTERM');`;
 
 const install = {
+  npm: `npm install -g live-server-se       # recommended: once, then it is on your PATH
+live-server-se --version
+live-server-se install-extension    # optional: the VS Code extension too
+
+npx --yes live-server-se --version  # or try it without installing`,
   unix: `# ~/.bashrc or ~/.zshrc
 alias live-server-se='node "$(ls -d ~/.vscode/extensions/lololegeek.live-server-speed-edition-* | sort -V | tail -n 1)/dist/cli.js"'
 
@@ -155,12 +160,13 @@ export default async function HomePage() {
         id="install"
         index="06"
         kicker="Install"
-        title="Already have the extension? You already have the CLI."
-        intro="Live Server SE is not published on npm, so the command comes from the extension or from a clone of the repository."
+        title="Install it once. Run it from any folder."
+        intro="live-server-se is on npm. A global install is the recommended way, npx is there for a quick try, and the extension carries its own copy."
       >
         <Reveal>
           <Install
             blocks={{
+              npm: <CodeBlock code={install.npm} title="terminal" />,
               unix: <CodeBlock code={install.unix} title="shell" />,
               windows: <CodeBlock code={install.windows} lang="powershell" title="PowerShell" />,
               clone: <CodeBlock code={install.clone} title="terminal" />,

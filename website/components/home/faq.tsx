@@ -8,6 +8,14 @@ const faq = [
     a: 'No. live-server-se runs the same server modules as the extension, so routing, reload and the security rules match. It also ships inside the extension as a single dist/cli.js file.',
   },
   {
+    q: 'npx or a global install?',
+    a: 'A global install (npm install -g live-server-se). It starts at once, works from any folder and only changes version when you install again. npx downloads the package to a cache, asks before its first run and starts more slowly; use npx --yes live-server-se for a one-off or in CI.',
+  },
+  {
+    q: 'Can it install the VS Code extension?',
+    a: 'Yes. live-server-se install-extension runs code --install-extension for you. It finds VS Code, VS Code Insiders, Cursor or VSCodium even when their command is not on PATH, and --vsix installs a downloaded file.',
+  },
+  {
     q: 'Does it compile TypeScript, JSX, Vue or Svelte?',
     a: 'No. Static mode serves files as they are. Use --script to run your own dev server (Vite, Next, Nuxt…) and Live Server SE forwards its HMR.',
   },
