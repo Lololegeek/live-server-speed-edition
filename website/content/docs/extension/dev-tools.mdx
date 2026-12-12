@@ -1,0 +1,28 @@
+---
+title: Developer tools
+description: Browser console relay, API proxy routes, injected files and download cards.
+---
+
+## Browser console in VS Code
+
+Turn on `liveServerSpeed.browserConsole` before starting to forward `console.log`, `info`, `warn`, `error` and uncaught errors to the session's Output channel. Messages are cut at 4,000 characters and limited to 20 per second per page. HTTP errors are always logged; `requestLogging` logs every request.
+
+## API proxy routes
+
+Send API prefixes to a local backend, with methods, bodies and query strings forwarded and no HTML injected:
+
+```json
+"liveServerSpeed.apiProxy": [
+  { "prefix": "/api", "target": "http://127.0.0.1:3000", "stripPrefix": true }
+]
+```
+
+Here `/api/users?q=1` reaches `/users?q=1`. The longest matching prefix wins. Targets must be localhost origins with no path. Restart the session after a change.
+
+## Injected CSS and JS
+
+**Select Injected CSS/JS Files** adds workspace files to every preview page without touching the page files, which helps with debug styles or helper scripts. **Clear Injected CSS/JS Files** removes them. Restart the session to apply.
+
+## Download cards
+
+In the WebView, download links show a card with the file name, size and type. The card is filled with a `HEAD` request, so the file itself is never downloaded. Browser mode keeps normal download behaviour.

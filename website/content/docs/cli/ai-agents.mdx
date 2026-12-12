@@ -1,0 +1,74 @@
+---
+title: AI agents and scripts
+description: Start a preview from an agent, read its URL from JSON and stop it cleanly.
+---
+
+Coding agents such as Claude Code, Codex or Cursor can run `live-server-se` like any other command. Three flags make it predictable:
+
+```bash
+live-server-se ./site --port 0 --no-open --json
+```
+
+- `--port 0` avoids clashes with other servers.
+- `--no-open` keeps the agent from opening windows on your desktop.
+- `--json` prints one JSON object per line on stdout.
+
+## Events
+
+```json
+{"event":"ready","time":"2026-12-12T09:28:18.258Z","url":"http://127.0.0.1:42519/index.html","root":"/work/site","mode":"static"}
+{"event":"log","time":"2026-12-12T09:28:21.004Z","message":"Reload: style.css"}
+{"event":"stopped","time":"2026-12-12T09:30:02.117Z"}
+```
+
+| Event     | Fields                | When                                                                        |
+| --------- | --------------------- | --------------------------------------------------------------------------- |
+| `ready`   | `url`, `root`, `mode` | The server answers on `url`                                                 |
+| `log`     | `message`             | A reload, a request with `--log-requests`, or output from PHP or the script |
+| `error`   | `message`             | Startup failed. The process exits with code 1                               |
+| `stopped` |                       | After a signal, just before exit                                            |
+
+Add `--quiet` to drop `log` events and keep only `ready`, `error` and `stopped`.
+
+## Example: Node.js
+
+```js
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+
+const server = spawn('live-server-se', ['./site', '--port', '0', '--no-open', '--json', '--quiet']);
+const lines = createInterface({ input: server.stdout });
+
+const url = await new Promise((resolve, reject) => {
+  lines.on('line', (line) => {
+    const event = JSON.parse(line);
+    if (event.event === 'ready') resolve(event.url);
+    if (event.event === 'error') reject(new Error(event.message));
+  });
+});
+
+console.log('Preview at', url);
+// ... run checks, take screenshots ...
+server.kill('SIGTERM');
+```
+
+## Example: shell
+
+```bash
+live-server-se ./site --port 0 --no-open --quiet > server.log &
+SERVER=$!
+until [ -s server.log ]; do sleep 0.1; done
+URL=$(head -n 1 server.log)
+curl -s "$URL" | head
+kill $SERVER
+```
+
+## Tips for agent instructions
+
+Paste something like this into your `AGENTS.md` or `CLAUDE.md`:
+
+```md
+To preview the site, run `live-server-se ./site --port 0 --no-open --json --quiet`
+in the background, read the URL from the first `ready` line, and stop it with
+SIGTERM when done. Pages reload by themselves when files change.
+```

@@ -1,0 +1,25 @@
+---
+title: Live editing and reload
+description: See changes before saving, without losing your scroll position.
+---
+
+With `liveServerSpeed.liveEditing` on (the default), edits are sent while you type. HTML and JavaScript changes reload the page. Stylesheet changes replace the stylesheet in place, so the page state is kept. After a full reload, the scroll position is restored when session storage is available.
+
+## PHP and frameworks
+
+PHP needs to execute and frameworks need to compile, so their updates take as long as that runtime does.
+
+Both run from a temporary copy of the project, made when the server starts. Source changes are synced to it and unsaved buffers override their files. Your original files are never overwritten, and stopping the server deletes the copy.
+
+- JavaScript dependencies are linked from your installed `node_modules`.
+- PHP `vendor` folders are copied, so Composer autoload paths stay inside the copy.
+- Other symlinks are skipped and logged.
+- PHP apps that write data write it inside the copy while live editing is on.
+
+Very large projects, absolute paths, packages outside the workspace, native addons and tools that resolve dependencies through real symlinks may need live editing turned off.
+
+Managed frameworks use their own HMR (`nativeHmr: true`), so no second full-page reload throws away application state. Set it to `false` for a framework without HMR.
+
+## Instant Preview
+
+**Live Server: Instant Preview (unsaved HTML)** opens an unsaved HTML buffer on a temporary localhost port. Its CSS and JavaScript buffers are served without saving, and URLs, modules, fonts, images and fetch requests behave like on a normal page.

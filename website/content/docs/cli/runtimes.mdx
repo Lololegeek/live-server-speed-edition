@@ -1,0 +1,40 @@
+---
+title: PHP, proxies and dev servers
+description: Run PHP, wrap an existing localhost server, or start an npm script behind live reload.
+---
+
+## Static files
+
+The default. HTML pages get a small reload script injected before `</body>`. Folders serve their `index.html`, and routes without an extension fall back to the root `index.html` so client-side routers work. Turn that off with `--no-spa`.
+
+Static mode does not compile anything. Serve a built folder, such as `dist`, for framework projects, or use `--script`.
+
+## PHP
+
+```bash
+live-server-se ./public --php
+live-server-se . --php --php-path /opt/php/8.3/bin/php
+```
+
+The PHP built-in server runs on a private port with a front-controller router. Live Server SE sits in front of it, injects the reload script into HTML responses and reloads on `.php`, `.html`, `.css` and `.js` changes. `.inc` and `.phar` files are never served as text.
+
+PHP is not bundled. Install it and make sure `php -v` works, or pass `--php-path`.
+
+## An existing localhost server
+
+```bash
+live-server-se . --proxy http://localhost:3000
+```
+
+Every request goes to your server and HTML responses get the reload script. The folder argument is the one watched for changes, so point it at your sources.
+
+## A package.json script
+
+```bash
+live-server-se . --script dev --upstream http://127.0.0.1:5173
+live-server-se . --script start --upstream http://localhost:3000 --pm pnpm
+```
+
+Live Server SE checks that the upstream port is free, runs the script with your package manager, waits up to 60 seconds for it to answer, then serves it through its own port. Framework hot reload keeps working: WebSocket upgrades are forwarded, and no second full-page reload is added.
+
+Stopping the CLI stops the whole process tree of the script.

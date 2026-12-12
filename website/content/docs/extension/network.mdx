@@ -1,0 +1,18 @@
+---
+title: Phones, LAN and HTTPS
+description: Open the preview on another device, safely.
+---
+
+## Localhost or local network
+
+**Localhost only** keeps the preview on your computer. **Local network** makes it reachable from your phone on the same Wi-Fi. The QR button draws the code locally, with no CDN or internet access, and **Copy URL** copies the current page address.
+
+With `protectLAN` on (the default), LAN previews need the private URL or QR code. Opening it trades a random token for an HttpOnly cookie, and requests or WebSockets without it get a 401. Restarting the server makes the old URL useless. Anyone holding the URL can open the preview, so share it like a password. Localhost-only previews do not need a token.
+
+The static server refuses paths outside the root, hidden files, dependency folders and symlink escapes. Upstream framework servers keep their own rules.
+
+## HTTPS
+
+Supply a certificate and key with `httpsCertPath` and `httpsKeyPath`, or let the extension create and cache a self-signed certificate for `localhost`. Browsers will ask you to accept a self-signed certificate and the WebView may refuse it. For mobile testing over HTTPS, use a certificate your phone trusts and that matches the URL. Use HTTPS on networks you do not trust.
+
+The page's Content Security Policy is kept. A strict policy can block the injected reload script.

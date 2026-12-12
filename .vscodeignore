@@ -12,6 +12,7 @@ vsc-extension-quickstart.md
 
 test/**
 .github/**
+website/**
 *.vsix
 TODO.md
 IDEAS.md

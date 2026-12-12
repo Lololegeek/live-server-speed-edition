@@ -1,0 +1,30 @@
+---
+title: Starting a preview
+description: Choose a runtime, a port and where the preview opens.
+---
+
+Open a trusted workspace and click **Start Live Server SE** in the status bar, or press `Ctrl+Alt+L` (`Cmd+Alt+L` on macOS). The setup asks for the runtime, port, access scope, HTTP or HTTPS, and whether the preview opens in your browser or a VS Code WebView. Right-click an HTML or PHP file to reuse your last parameters or choose new ones.
+
+## Runtimes
+
+| Mode      | What runs                                           | Unsaved edits                                                                 |
+| --------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Static    | Built-in HTTP server                                | HTML, CSS and JS buffers are served straight from the editor                  |
+| PHP       | Your PHP CLI, behind the preview server             | Written to an isolated copy of the project, which PHP executes                |
+| Framework | A `package.json` script with npm, pnpm, Yarn or Bun | The dev server runs against an isolated copy, so its compiler sees your edits |
+| Attach    | A localhost server you already run                  | Its own save and watch behaviour                                              |
+
+Detected projects include React, Vue, Angular, Vite, Svelte and SvelteKit, Next, Nuxt, Astro, Solid, Preact, Remix and React Router, Qwik, PHP and static sites. Static mode serves existing files and builds; compiling TS, TSX, JSX, Vue or Svelte is left to your project's own tools.
+
+For framework mode, enter the script name and the URL it really listens on, for example `dev` on `http://127.0.0.1:5173`. The extension checks that the port is free and waits up to 60 seconds. WebSocket upgrades are forwarded so native HMR works through the preview URL.
+
+<Callout title="Nothing is downloaded for you">
+  PHP must already be installed. Set `liveServerSpeed.phpPath` when `php` is not on your PATH. Framework dependencies
+  must already be installed with your package manager.
+</Callout>
+
+## Lite mode
+
+Set `liveServerSpeed.interfaceMode` to `lite` for a single Start/Stop button. The first launch infers the workspace, file and runtime: HTML opens directly, PHP uses the PHP runtime, and a detected dev script uses framework mode. Later launches reuse that workspace's last parameters. **Configure Server...** opens the full setup at any time.
+
+In Full mode, `showStartButton`, `showQrButton`, `showReopenButton` and `showCopyUrlButton` choose which status bar buttons appear. Commands and shortcuts keep working when buttons are hidden.

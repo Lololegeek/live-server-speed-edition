@@ -1,0 +1,57 @@
+---
+title: Command line
+description: Run Live Server SE from a terminal, with no VS Code window.
+---
+
+`live-server-se` serves a folder with live reload. It uses the exact server code of the extension, so routing, reload and security rules are the same.
+
+```bash
+live-server-se [folder] [options]
+```
+
+The folder defaults to the current one. The server listens on `127.0.0.1:5500`, opens your default browser on `index.html`, and keeps running until you press **Ctrl+C**.
+
+## Common commands
+
+```bash
+live-server-se                                   # current folder, port 5500, opens the browser
+live-server-se ./site --port 8080 --no-open      # another folder and port, no browser
+live-server-se --port 0                          # any free port
+live-server-se . --entry pages/about.html        # open another page
+live-server-se . --lan                           # reachable from your phone, private URL
+live-server-se . --https                         # self-signed HTTPS
+live-server-se . --php                           # PHP files are executed
+live-server-se . --proxy http://localhost:3000   # reload in front of your own server
+live-server-se . --script dev --upstream http://localhost:5173
+live-server-se --port 0 --no-open --json         # for scripts and AI agents
+```
+
+## Output
+
+Without `--json`, **stdout holds only the URL** and every log line goes to **stderr**:
+
+```text
+$ live-server-se ./site --no-open
+12:04:31 Serving /home/me/site (static). Press Ctrl+C to stop.
+http://127.0.0.1:5500/index.html
+```
+
+So `URL=$(live-server-se --no-open &)` style scripts can read the address from the first line of stdout.
+
+## Stopping
+
+Ctrl+C, `SIGTERM` or `SIGHUP` close the server, its watcher and any PHP or npm process it started, then exit with code `0`. A second Ctrl+C exits at once.
+
+## Exit codes
+
+| Code  | Meaning                                                                      |
+| ----- | ---------------------------------------------------------------------------- |
+| `0`   | Stopped normally, or `--help` / `--version`                                  |
+| `1`   | Could not start: unknown option, missing folder, port in use, process failed |
+| `130` | Forced by a second Ctrl+C                                                    |
+
+When the port is taken you get:
+
+```text
+Error: That port is already in use. Pick another with --port, or --port 0 for any free port.
+```

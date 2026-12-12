@@ -1,0 +1,50 @@
+---
+title: Introduction
+description: A local preview server for static sites, PHP and JavaScript dev servers, with live reload in VS Code or from the terminal.
+---
+
+Live Server Speed Edition serves a folder on `localhost` and reloads every connected page when a file changes. It runs in two places:
+
+<Cards>
+  <Card
+    title="VS Code extension"
+    href="/docs/extension/runtimes"
+    description="Start with Ctrl+Alt+L, preview in a WebView or your browser, edit without saving."
+  />
+  <Card
+    title="Command line"
+    href="/docs/cli"
+    description="live-server-se runs the same server from any terminal, script or AI coding agent."
+  />
+</Cards>
+
+## What it does
+
+- **Four runtimes.** Static files, PHP through your own PHP CLI, a `package.json` script such as `npm run dev`, or a localhost server you already run.
+- **Reload in about a tenth of a second.** A file watcher groups changes and pushes a reload over a WebSocket. Stylesheet edits swap the CSS without a full page reload.
+- **Unsaved edits.** In VS Code, HTML, CSS and JS buffers are served straight from the editor. PHP and framework projects run from an isolated copy, so originals are never overwritten.
+- **Phones on the same network.** LAN mode prints a private URL and a QR code. Without the token, other devices get a 401.
+- **Safe by default.** Hidden files, `node_modules`, `vendor`, paths outside the root and symlink escapes are refused.
+
+## Pick your path
+
+<Steps>
+<Step>
+### Install
+
+Get the extension from the Marketplace, or build the CLI from the repository. See [Installation](/docs/installation).
+
+</Step>
+<Step>
+### Start a preview
+
+In VS Code press `Ctrl+Alt+L` (`Cmd+Alt+L` on macOS). In a terminal run `live-server-se`.
+
+</Step>
+<Step>
+### Edit
+
+Change a file and every open page reloads. In VS Code you do not even need to save.
+
+</Step>
+</Steps>

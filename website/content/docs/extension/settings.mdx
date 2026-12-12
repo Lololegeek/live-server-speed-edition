@@ -1,0 +1,39 @@
+---
+title: Settings
+description: Every liveServerSpeed setting and its default.
+---
+
+All settings live under `liveServerSpeed.` in your VS Code settings.
+
+| Setting             | Default                 | Description                                                        |
+| ------------------- | ----------------------- | ------------------------------------------------------------------ |
+| `language`          | `auto`                  | Interface language: auto, en, fr, es, de, it, pt, ja, zh, ko or ru |
+| `interfaceMode`     | `full`                  | `full` setup or `lite` one-click launch                            |
+| `port`              | `5500`                  | Preview port                                                       |
+| `serverRoot`        |                         | Folder to serve instead of the workspace root                      |
+| `entryFile`         |                         | Page to open. Empty detects `index.html` or a build output         |
+| `spaFallback`       | `true`                  | Serve `index.html` for routes without an extension                 |
+| `liveEditing`       | `true`                  | Reflect unsaved edits                                              |
+| `debounceTime`      | `50`                    | Milliseconds to wait before reloading (50 to 1000)                 |
+| `usePolling`        | `false`                 | Poll for file changes                                              |
+| `ignoredPaths`      | `[]`                    | Extra globs ignored by the watcher                                 |
+| `reloadExtensions`  | `[]`                    | Only reload for these extensions                                   |
+| `frameworkMode`     | `auto`                  | `auto` detects frameworks, `static` never does                     |
+| `phpPath`           | `php`                   | PHP executable                                                     |
+| `packageManager`    | `npm`                   | npm, pnpm, yarn or bun                                             |
+| `upstreamUrl`       | `http://127.0.0.1:5173` | URL your dev script listens on                                     |
+| `nativeHmr`         | `true`                  | Use the framework's HMR without an extra full reload               |
+| `headers`           | `{}`                    | Extra response headers                                             |
+| `httpsCertPath`     |                         | TLS certificate                                                    |
+| `httpsKeyPath`      |                         | TLS private key                                                    |
+| `protectLAN`        | `true`                  | Require the private URL for LAN devices                            |
+| `browserConsole`    | `false`                 | Forward the page console to VS Code                                |
+| `apiProxy`          | `[]`                    | API prefixes proxied to local backends                             |
+| `injectedFiles`     | `[]`                    | CSS and JS files injected into previews                            |
+| `requestLogging`    | `false`                 | Log every HTTP request                                             |
+| `defaultPreview`    | `browser`               | Where the first Lite launch opens                                  |
+| `liteRuntime`       | `auto`                  | Runtime of the first Lite launch                                   |
+| `showStartButton`   | `true`                  | Show the Start/Stop button                                         |
+| `showQrButton`      | `true`                  | Show the QR button                                                 |
+| `showReopenButton`  | `true`                  | Show the Reopen WebView button                                     |
+| `showCopyUrlButton` | `false`                 | Show the Copy URL button                                           |
