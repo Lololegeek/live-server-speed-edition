@@ -160,7 +160,7 @@ test("install-extension explains a missing editor and a failed install", async (
   assert.match(failed.output(), /--editor cursor --vsix/);
 });
 
-test("bundled CLI: install-extension calls the code command found on PATH", async (t) => {
+test("CLI process: install-extension calls the code command found on PATH", async (t) => {
   const bin = await fs.mkdtemp(path.join(os.tmpdir(), "se-code-"));
   t.after(() => fs.rm(bin, { recursive: true, force: true }));
   const record = path.join(bin, "args.txt");
@@ -180,7 +180,7 @@ test("bundled CLI: install-extension calls the code command found on PATH", asyn
   for (const k of Object.keys(env))
     if (k.toLowerCase() === "path") delete env[k];
   env.PATH = bin;
-  const cli = path.join(__dirname, "..", "dist", "cli.js");
+  const cli = path.join(__dirname, "..", "dist", "cli", "index.js");
   const result = await new Promise((resolve) => {
     const child = spawn(process.execPath, [cli, "install-extension"], { env });
     let err = "";
