@@ -14,13 +14,16 @@ type System = (typeof systems)[number]['id'];
 const tab =
   'rounded-md px-3 py-1.5 text-sm text-fd-muted-foreground transition-colors data-[state=active]:bg-fd-secondary data-[state=active]:text-fd-foreground';
 
-export function Install({ blocks }: { blocks: Record<'unix' | 'windows' | 'clone', ReactNode> }) {
+export function Install({ blocks }: { blocks: Record<'npm' | 'unix' | 'windows' | 'clone', ReactNode> }) {
   const [system, setSystem] = useState<System>('unix');
   const current = systems.find((s) => s.id === system)!;
   return (
-    <Tabs.Root defaultValue="extension" className="rounded-2xl border border-fd-border bg-fd-card p-4 md:p-6">
+    <Tabs.Root defaultValue="npm" className="rounded-2xl border border-fd-border bg-fd-card p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs.List aria-label="Install the command" className="flex gap-1 rounded-lg border border-fd-border p-1">
+          <Tabs.Trigger value="npm" className={tab}>
+            From npm
+          </Tabs.Trigger>
           <Tabs.Trigger value="extension" className={tab}>
             From the extension
           </Tabs.Trigger>
@@ -61,6 +64,12 @@ export function Install({ blocks }: { blocks: Record<'unix' | 'windows' | 'clone
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
+      <Tabs.Content value="npm" className="space-y-3">
+        <p className="text-sm text-fd-muted-foreground">
+          Node.js 18 or newer is all it needs. The package has no dependencies.
+        </p>
+        {blocks.npm}
+      </Tabs.Content>
       <Tabs.Content value="extension" className="space-y-3">
         <p className="text-sm text-fd-muted-foreground">
           The extension carries a self-contained <code className="font-mono text-fd-foreground">dist/cli.js</code>.

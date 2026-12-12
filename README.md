@@ -49,15 +49,14 @@ HTTPS accepts a configured certificate/key pair or generates a cached self-signe
 
 ## Command line (CLI)
 
-The same server runs without VS Code, for terminals, scripts and AI coding agents. Build it once from a clone:
+The same server runs without VS Code, for terminals, scripts and AI coding agents. It is published on npm as [`live-server-se`](https://www.npmjs.com/package/live-server-se) and needs Node.js 18 or newer:
 
 ```sh
-npm ci
-npm run bundle
-npm link          # optional: puts live-server-se on your PATH
+npx live-server-se                  # run it without installing
+npm install -g live-server-se       # or keep it on your PATH
 ```
 
-If the extension is installed, the CLI is also inside it: `node <extensions folder>/lololegeek.live-server-speed-edition-<version>/dist/cli.js`.
+If the extension is installed, the CLI is also inside it: `node <extensions folder>/lololegeek.live-server-speed-edition-<version>/dist/cli.js`. From a clone, `npm ci`, `npm run bundle` and `npm link` build it and put it on your PATH.
 
 ```sh
 live-server-se                                   # serve the current folder on port 5500 and open the browser

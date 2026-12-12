@@ -242,9 +242,8 @@ export function CommandBuilder({ help }: { help: ReactNode }) {
                   sideOffset={6}
                   className="z-50 w-72 rounded-xl border border-fd-border bg-fd-popover p-4 text-sm shadow-xl"
                 >
-                  Run it from the folder you want to serve. Without <code className="font-mono">npm link</code>, replace{' '}
-                  <code className="font-mono">live-server-se</code> with{' '}
-                  <code className="font-mono">node dist/cli.js</code>.
+                  Run it from the folder you want to serve. Without a global install, start it with{' '}
+                  <code className="font-mono">npx live-server-se</code>.
                   <Popover.Arrow className="fill-fd-border" />
                 </Popover.Content>
               </Popover.Portal>

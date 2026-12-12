@@ -49,6 +49,9 @@ for await (const line of createInterface({ input: server.stdout })) {
 server.kill('SIGTERM');`;
 
 const install = {
+  npm: `npx live-server-se --version          # run it without installing
+npm install -g live-server-se          # or keep it on your PATH
+live-server-se --version`,
   unix: `# ~/.bashrc or ~/.zshrc
 alias live-server-se='node "$(ls -d ~/.vscode/extensions/lololegeek.live-server-speed-edition-* | sort -V | tail -n 1)/dist/cli.js"'
 
@@ -155,12 +158,13 @@ export default async function HomePage() {
         id="install"
         index="06"
         kicker="Install"
-        title="Already have the extension? You already have the CLI."
-        intro="Live Server SE is not published on npm, so the command comes from the extension or from a clone of the repository."
+        title="One npx away."
+        intro="live-server-se is on npm. Run it with npx, install it once, or use the copy that ships inside the extension."
       >
         <Reveal>
           <Install
             blocks={{
+              npm: <CodeBlock code={install.npm} title="terminal" />,
               unix: <CodeBlock code={install.unix} title="shell" />,
               windows: <CodeBlock code={install.windows} lang="powershell" title="PowerShell" />,
               clone: <CodeBlock code={install.clone} title="terminal" />,
