@@ -15,9 +15,52 @@ Local previews for static HTML, PHP and JavaScript/TypeScript development server
 > **Website and documentation: [lololegeek.github.io/live-server-speed-edition](https://lololegeek.github.io/live-server-speed-edition/)**  
 > Guides for the extension, the CLI and AI agents, every option, and a searchable FAQ.
 
+<p align="center">
+  <img alt="Typing in index.html and watching the WebView preview update without saving" src="reload.gif" width="800">
+</p>
+
+## Highlights
+
+- **Live editing without saving:** HTML and JavaScript changes reload the page as you type, and CSS changes are swapped in without losing page state.
+- **Any local project:** static sites, PHP, framework dev servers (Vite, Next, Nuxt, Astro, SvelteKit and more) or a server that is already running.
+- **Preview where you want:** a VS Code WebView with phone, tablet and desktop sizes, or your usual browser.
+- **Test on your phone:** share on the local network with a QR code and a private access link.
+- **HTTPS, API proxy and console forwarding** for previews that behave like the real thing.
+- **Several servers at once,** with saved launch profiles per workspace.
+- **A command line too:** `live-server-se` on npm for terminals, scripts and AI coding agents.
+- **Ten languages** for the extension's interface.
+
+## Contents
+
+- [Install](#install)
+- [Start a preview](#start-a-preview)
+- [Lite mode and visible buttons](#lite-mode-and-visible-buttons)
+- [Live editing and reload](#live-editing-and-reload)
+- [Sessions, profiles and responsive previews](#sessions-profiles-and-responsive-previews)
+- [WebView file information](#webview-file-information)
+- [Access and HTTPS](#access-and-https)
+- [Command line (CLI)](#command-line-cli)
+- [Settings](#settings)
+- [Development](#development)
+- [Feedback and contributing](#feedback-and-contributing)
+
+## Install
+
+**VS Code extension:** install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Lololegeek.live-server-speed-edition), search for **Live Server Speed Edition** in the Extensions view, or run:
+
+```sh
+code --install-extension Lololegeek.live-server-speed-edition
+```
+
+**Command line:** `npm install -g live-server-se` puts the `live-server-se` command on your PATH (Node.js 18 or newer). See [Command line (CLI)](#command-line-cli).
+
+The [installation guide](https://lololegeek.github.io/live-server-speed-edition/docs/installation/) covers every option, including running the CLI from a clone or from the installed extension.
+
 ## Start a preview
 
 Open a trusted workspace and click **Start Live Server SE** (`Ctrl+Alt+L`, or `Cmd+Alt+L` on macOS). Choose the runtime, public port, access scope, HTTP/HTTPS and preview window. Right-click HTML or PHP files to reuse your last parameters or choose new ones.
+
+![Choosing a port, opening the preview in VS Code, then stopping the server](setup.gif)
 
 | Mode | What runs | Unsaved edits |
 | --- | --- | --- |
@@ -47,6 +90,32 @@ PHP and framework modes create a temporary copy when started. Changes in the sou
 Managed frameworks use their own HMR by default (`nativeHmr: true`), avoiding a second full reload watcher that would discard application state. Set it to false for a framework without HMR. HTTP request logging is opt-in (`requestLogging`) to avoid formatting/output work on every asset request. Temporary copies use bounded batches and copy-on-write filesystem copies where supported, with normal copies as a fallback. Pending editor writes are grouped by file; duplicate contents are not written again.
 
 The dedicated **Instant Preview** command opens an unsaved HTML buffer on an ephemeral localhost port. Its CSS and JavaScript editor buffers are also served without saving. This preview preserves normal document structure, resource URLs, module scripts, fonts, images and fetch requests.
+
+![Instant Preview of an unsaved HTML file](instantreload.gif)
+
+## Sessions, profiles and responsive previews
+
+Use **Live Server: Save Launch Profile** after configuring a server. **Launch Profile** restores its runtime, root, port, network access and preview destination. Profiles are stored in VS Code workspace state; **Delete Launch Profile** removes one. Configure different ports to run multiple servers simultaneously. **Manage Server Sessions** selects a server and offers preview, logs, stop, restart and URL actions; **Stop All Servers** closes every session. Status buttons operate on the selected session. Edits are forwarded to every matching active session.
+
+The configuration wizard has Back buttons and remembers values while navigating. Its first step accepts a project subfolder, enabling package selection in monorepos. Install dependencies and select a distinct development port for each framework package. Wizard labels support all ten extension languages; some runtime diagnostics and newer management controls remain in English.
+
+WebView previews include phone/tablet/desktop sizes, custom width/height, rotation and reload. These resize the CSS viewport; they do not emulate mobile browser engines, touch hardware or device pixel ratios.
+
+Enable `liveServerSpeed.browserConsole` before launch to forward console log/info/warn/error and uncaught JavaScript errors to the session's Output channel. Delivery requires the injected client and its WebSocket connection; CSP restrictions can prevent it. Messages are truncated to 4,000 characters and limited to 20 per second per connection. HTTP failures are logged automatically; full request logging remains optional.
+
+LAN previews require the private URL or QR code by default (`protectLAN`). Opening it exchanges a random per-session token for an HttpOnly session cookie. Restarting invalidates the old access URL. Use HTTPS for encrypted LAN traffic. HTTP cookies can be blocked in cross-site WebView iframes; open the private URL in a browser when this occurs. The token is a bearer credential: anyone with it can access that session. Localhost-only previews do not require this token.
+
+HTTP API prefixes can target local backends, forwarding methods, request bodies and queries without HTML injection:
+
+```json
+"liveServerSpeed.apiProxy": [
+  { "prefix": "/api", "target": "http://127.0.0.1:3000", "stripPrefix": true }
+]
+```
+
+Here `/api/users?q=1` reaches `/users?q=1`. The longest matching path prefix wins. Targets must be localhost HTTP/HTTPS origins without a path. API WebSocket route forwarding is not included; framework HMR forwarding remains available. Restart affected sessions after changing server settings.
+
+Use **Select Injected CSS/JS Files** to choose additional workspace files for preview-only styles/scripts; **Clear Injected CSS/JS Files** removes the selection. Restart affected sessions to apply it. Original page files are not modified. The existing CSP is preserved, so restrictive policies can block injection.
 
 ## WebView file information
 
@@ -136,32 +205,14 @@ Tests cover static routing, traversal/symlink protection, WebSockets, watcher cl
 
 The code is divided into commands, command line (`src/cli`), configuration, lifecycle, networking/path validation, static gateway, reload client, proxying, TLS, process supervision, temporary live editing copies and UI modules.
 
-MIT — [Lololegeek](https://github.com/Lololegeek).
-
 ### Performance measurement
 
 Run `npm run benchmark` for a synthetic 1,001-file copy and 201 editor updates. It reports elapsed time and actual buffer writes; results depend on the filesystem and computer. Automated tests verify that a burst for one file is coalesced and identical subsequent contents are skipped, without modifying the original file.
 
-## Sessions, profiles and responsive previews
+## Feedback and contributing
 
-Use **Live Server: Save Launch Profile** after configuring a server. **Launch Profile** restores its runtime, root, port, network access and preview destination. Profiles are stored in VS Code workspace state; **Delete Launch Profile** removes one. Configure different ports to run multiple servers simultaneously. **Manage Server Sessions** selects a server and offers preview, logs, stop, restart and URL actions; **Stop All Servers** closes every session. Status buttons operate on the selected session. Edits are forwarded to every matching active session.
+Found a bug or have an idea? [Open an issue](https://github.com/Lololegeek/live-server-speed-edition/issues). Pull requests are welcome; the [Development](#development) section shows how to build and test the extension. Guides and the FAQ live on the [website](https://lololegeek.github.io/live-server-speed-edition/).
 
-The configuration wizard has Back buttons and remembers values while navigating. Its first step accepts a project subfolder, enabling package selection in monorepos. Install dependencies and select a distinct development port for each framework package. Wizard labels support all ten extension languages; some runtime diagnostics and newer management controls remain in English.
+## License
 
-WebView previews include phone/tablet/desktop sizes, custom width/height, rotation and reload. These resize the CSS viewport; they do not emulate mobile browser engines, touch hardware or device pixel ratios.
-
-Enable `liveServerSpeed.browserConsole` before launch to forward console log/info/warn/error and uncaught JavaScript errors to the session's Output channel. Delivery requires the injected client and its WebSocket connection; CSP restrictions can prevent it. Messages are truncated to 4,000 characters and limited to 20 per second per connection. HTTP failures are logged automatically; full request logging remains optional.
-
-LAN previews require the private URL or QR code by default (`protectLAN`). Opening it exchanges a random per-session token for an HttpOnly session cookie. Restarting invalidates the old access URL. Use HTTPS for encrypted LAN traffic. HTTP cookies can be blocked in cross-site WebView iframes; open the private URL in a browser when this occurs. The token is a bearer credential: anyone with it can access that session. Localhost-only previews do not require this token.
-
-HTTP API prefixes can target local backends, forwarding methods, request bodies and queries without HTML injection:
-
-```json
-"liveServerSpeed.apiProxy": [
-  { "prefix": "/api", "target": "http://127.0.0.1:3000", "stripPrefix": true }
-]
-```
-
-Here `/api/users?q=1` reaches `/users?q=1`. The longest matching path prefix wins. Targets must be localhost HTTP/HTTPS origins without a path. API WebSocket route forwarding is not included; framework HMR forwarding remains available. Restart affected sessions after changing server settings.
-
-Use **Select Injected CSS/JS Files** to choose additional workspace files for preview-only styles/scripts; **Clear Injected CSS/JS Files** removes the selection. Restart affected sessions to apply it. Original page files are not modified. The existing CSP is preserved, so restrictive policies can block injection.
+MIT — [Lololegeek](https://github.com/Lololegeek).
