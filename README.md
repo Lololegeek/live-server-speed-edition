@@ -2,6 +2,19 @@
 
 Local previews for static HTML, PHP and JavaScript/TypeScript development servers, with live editing, browser previews and a VS Code WebView.
 
+<p align="center">
+  <a href="https://lololegeek.github.io/live-server-speed-edition/"><img alt="Website" src="https://img.shields.io/badge/Website-Live%20Server%20SE-2563eb?style=for-the-badge&logo=githubpages&logoColor=white"></a>
+  <a href="https://lololegeek.github.io/live-server-speed-edition/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Docs-Read%20the%20guide-0f172a?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=Lololegeek.live-server-speed-edition"><img alt="VS Code Marketplace" src="https://img.shields.io/badge/VS%20Code-Marketplace-007acc"></a>
+  <a href="https://www.npmjs.com/package/live-server-se"><img alt="npm" src="https://img.shields.io/npm/v/live-server-se?label=npm%20live-server-se&logo=npm"></a>
+</p>
+
+> **Website and documentation: [lololegeek.github.io/live-server-speed-edition](https://lololegeek.github.io/live-server-speed-edition/)**  
+> Guides for the extension, the CLI and AI agents, every option, and a searchable FAQ.
+
 ## Start a preview
 
 Open a trusted workspace and click **Start Live Server SE** (`Ctrl+Alt+L`, or `Cmd+Alt+L` on macOS). Choose the runtime, public port, access scope, HTTP/HTTPS and preview window. Right-click HTML or PHP files to reuse your last parameters or choose new ones.
@@ -83,6 +96,8 @@ live-server-se --port 0 --no-open --json
 
 Without `--json`, the URL is the only line on stdout and logs go to stderr. The exit code is 1 when the server cannot start, for example when the port is taken.
 
+Full CLI documentation, with every option and a guide for AI agents: [lololegeek.github.io/live-server-speed-edition/docs/cli/](https://lololegeek.github.io/live-server-speed-edition/docs/cli/).
+
 ## Settings
 
 | Setting (`liveServerSpeed.*`) | Purpose |
@@ -106,6 +121,8 @@ Without `--json`, the URL is the only line on stdout and logs go to stderr. The 
 | `language` | Auto, English, French, Spanish, German, Italian, Portuguese, Japanese, Chinese, Korean or Russian for translated status text and existing messages. Some runtime diagnostics and management controls remain in English. |
 
 Commands include Start/Stop, Restart, Reuse Last Parameters, Instant Preview, Reopen WebView, QR, Copy URL, Detect Web Project, Show Logs and Settings. Last launch parameters persist per workspace. Multiple workspace folders are selected explicitly or inferred from the clicked file. One preview is managed per VS Code window.
+
+Every setting and command is explained on the [documentation site](https://lololegeek.github.io/live-server-speed-edition/docs/extension/settings/).
 
 ## Development
 
