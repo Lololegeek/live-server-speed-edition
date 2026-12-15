@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="Live Server Speed Edition logo" src="icon.png" width="180">
+</p>
+
 # Live Server Speed Edition 1.3.1
 
 Local previews for static HTML, PHP and JavaScript/TypeScript development servers, with live editing, browser previews and a VS Code WebView.
