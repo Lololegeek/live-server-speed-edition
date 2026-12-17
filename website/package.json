@@ -7,8 +7,8 @@
     "dev": "next dev",
     "start": "serve out",
     "types:check": "next typegen && tsc --noEmit",
-    "prebuild": "node scripts/sync-usage.mjs",
-    "predev": "node scripts/sync-usage.mjs",
+    "prebuild": "node scripts/sync-usage.mjs && node scripts/sync-changelog.mjs",
+    "predev": "node scripts/sync-usage.mjs && node scripts/sync-changelog.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {

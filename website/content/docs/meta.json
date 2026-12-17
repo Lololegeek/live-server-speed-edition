@@ -17,6 +17,8 @@
     "extension/network",
     "extension/dev-tools",
     "extension/settings",
-    "extension/commands"
+    "extension/commands",
+    "---Project---",
+    "changelog"
   ]
 }
