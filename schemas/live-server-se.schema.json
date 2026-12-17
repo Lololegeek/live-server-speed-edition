@@ -1,0 +1,238 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Lololegeek/live-server-speed-edition/main/schemas/live-server-se.schema.json",
+  "title": "Live Server Speed Edition CLI config",
+  "description": "Default options for the live-server-se command. Command line options win over this file.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "root": {
+      "type": "string",
+      "description": "Folder to serve, relative to this file. Default: the folder the command runs in."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "default": 5500,
+      "description": "Port to listen on. 0 picks any free port."
+    },
+    "host": {
+      "type": "string",
+      "default": "127.0.0.1",
+      "description": "Address to bind."
+    },
+    "lan": {
+      "type": "boolean",
+      "default": false,
+      "description": "Listen on the local network (0.0.0.0) with a private access token in the printed URL."
+    },
+    "open": {
+      "type": "boolean",
+      "default": true,
+      "description": "Open the default browser. false works like --no-open."
+    },
+    "entry": {
+      "type": "string",
+      "description": "Page to open, relative to the served folder."
+    },
+    "https": {
+      "type": "boolean",
+      "default": false,
+      "description": "Serve over HTTPS (self-signed unless cert and key are set)."
+    },
+    "cert": {
+      "type": "string",
+      "description": "TLS certificate (PEM), relative to this file. Needs key and https."
+    },
+    "key": {
+      "type": "string",
+      "description": "TLS private key (PEM), relative to this file. Needs cert and https."
+    },
+    "header": {
+      "description": "Response headers as \"Name: value\".",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "description": "Response headers, as an object of names and values or a list of \"Name: value\".",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "spa": {
+      "type": "boolean",
+      "default": true,
+      "description": "false returns 404 for unknown routes instead of index.html, like --no-spa."
+    },
+    "api": {
+      "description": "Forward a path prefix to a localhost backend, prefix kept, as \"/api=http://localhost:3000\".",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[^=]+=.+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^=]+=.+$"
+          }
+        }
+      ]
+    },
+    "api-strip": {
+      "description": "Same as api, but the prefix is removed before forwarding.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[^=]+=.+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^=]+=.+$"
+          }
+        }
+      ]
+    },
+    "inject": {
+      "description": "CSS or JS files from the served folder to add to every page.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "console": {
+      "type": "boolean",
+      "default": false,
+      "description": "Print the page's console messages and uncaught errors."
+    },
+    "php": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run PHP files through the PHP built-in server."
+    },
+    "php-path": {
+      "type": "string",
+      "default": "php",
+      "description": "PHP executable. Only read from a file passed with --config."
+    },
+    "proxy": {
+      "type": "string",
+      "description": "Put live reload in front of a localhost server you run."
+    },
+    "script": {
+      "type": "string",
+      "description": "package.json script to run, for example dev. Needs upstream. Only read from a file passed with --config."
+    },
+    "upstream": {
+      "type": "string",
+      "description": "Localhost URL the script serves."
+    },
+    "pm": {
+      "enum": [
+        "npm",
+        "pnpm",
+        "yarn",
+        "bun"
+      ],
+      "default": "npm",
+      "description": "Package manager for script. Only read from a file passed with --config."
+    },
+    "ignore": {
+      "description": "Globs that never trigger a reload.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "ext": {
+      "description": "Only reload for these extensions, as \"html,css,js\" or a list.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "debounce": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000,
+      "default": 50,
+      "description": "Milliseconds to wait after the last change before reloading."
+    },
+    "poll": {
+      "type": "boolean",
+      "default": false,
+      "description": "Poll for changes (network drives, WSL, containers)."
+    },
+    "watch": {
+      "type": "boolean",
+      "default": true,
+      "description": "false serves without watching files, like --no-watch."
+    },
+    "log-requests": {
+      "type": "boolean",
+      "default": false,
+      "description": "Log every request."
+    },
+    "quiet": {
+      "type": "boolean",
+      "default": false,
+      "description": "Only print the URL and errors."
+    },
+    "json": {
+      "type": "boolean",
+      "default": false,
+      "description": "Print one JSON object per event on stdout."
+    }
+  },
+  "additionalProperties": false
+}

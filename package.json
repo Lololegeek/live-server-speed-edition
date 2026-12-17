@@ -35,6 +35,12 @@
     "live-server-se": "./dist/cli.js"
   },
   "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "live-server-se.json",
+        "url": "./schemas/live-server-se.schema.json"
+      }
+    ],
     "commands": [
       {
         "command": "fast-http-server.toggleServer",

@@ -361,3 +361,22 @@ test("CLI run reads live-server-se.json from the current folder", async (t) => {
   assert.match(await (await fetch(started.url)).text(), /pub/);
   await started.server.close();
 });
+
+test("CLI config schema lists every option a config file can set", () => {
+  const { OPTIONS } = require("../dist/cli/args");
+  const schema = require("../schemas/live-server-se.schema.json");
+  const keys = new Set(Object.keys(schema.properties));
+  const settable = Object.keys(OPTIONS)
+    .filter((name) => name.startsWith("--"))
+    .map((name) => name.slice(2))
+    .filter((name) => !["config", "no-config", "help", "version"].includes(name))
+    .map((name) => (name.startsWith("no-") ? name.slice(3) : name));
+  for (const key of [...settable, "root", "headers"])
+    assert.ok(keys.has(key), `schema is missing "${key}"`);
+  const manifest = require("../package.json");
+  assert.ok(
+    manifest.contributes.jsonValidation.some(
+      (v) => v.fileMatch === "live-server-se.json" && v.url === "./schemas/live-server-se.schema.json",
+    ),
+  );
+});
