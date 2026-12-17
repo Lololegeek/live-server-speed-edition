@@ -4,6 +4,7 @@ import { Launch, Running } from "../core/types";
 import { freePort, localTarget } from "../core/network";
 import { gateway, GatewayOptions } from "../server/gateway";
 import { managedProcess, assertAvailable } from "./process";
+import { CodedError, cancelled } from "../core/errors";
 export interface RuntimeOptions extends Omit<
   GatewayOptions,
   "root" | "port" | "host"
@@ -65,7 +66,10 @@ export async function launch(
         !spec.script ||
         !/^[a-zA-Z0-9:_-]+$/.test(spec.script)
       )
-        throw new Error("Invalid package manager or script name.");
+        throw new CodedError(
+          "errInvalidScript",
+          "Invalid package manager or script name.",
+        );
       processHandle =
         process.platform === "win32"
           ? managedProcess(
@@ -82,7 +86,7 @@ export async function launch(
             );
       await processHandle.ready(upstream, options.signal);
     }
-    if (options.signal?.aborted) throw new Error("Startup cancelled");
+    if (options.signal?.aborted) throw cancelled();
     const server = await gateway({
       ...options,
       root: spec.root,

@@ -1,4 +1,5 @@
 import { localTarget } from "../core/network";
+import { CodedError } from "../core/errors";
 export interface ApiRoute {
   prefix: string;
   target: string;
@@ -12,7 +13,10 @@ export function apiRoutes(routes: ApiRoute[]) {
         route.prefix.includes("//") ||
         route.prefix.endsWith("/")
       )
-        throw new Error("API prefix must look like /api or /backend/v1");
+        throw new CodedError(
+          "errApiPrefix",
+          "API prefix must look like /api or /backend/v1",
+        );
       const target = localTarget(route.target);
       if (
         target.pathname !== "/" ||
@@ -20,7 +24,8 @@ export function apiRoutes(routes: ApiRoute[]) {
         target.hash ||
         route.prefix.startsWith("/__live_server_se")
       )
-        throw new Error(
+        throw new CodedError(
+          "errApiTarget",
           "Use a backend origin without a path and a non-reserved prefix.",
         );
       return { ...route, target };

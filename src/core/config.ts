@@ -6,6 +6,7 @@ import { certificate } from "../server/tls";
 import { Launch } from "./types";
 import { RuntimeOptions } from "../runtime/launch";
 import { validateHeaders } from "./headers";
+import { CodedError } from "./errors";
 export function config(
   spec: Launch,
   context: vscode.ExtensionContext,
@@ -23,7 +24,11 @@ export function config(
         !/\.(css|js)$/i.test(target) ||
         !inside(fs.realpathSync(spec.workspace), fs.realpathSync(target))
       )
-        throw new Error("Invalid injected CSS/JS file: " + file);
+        throw new CodedError(
+          "errInjectedFile",
+          "Invalid injected CSS/JS file: " + file,
+          [file],
+        );
       return target;
     }),
     protectLAN: c.get("protectLAN", true),

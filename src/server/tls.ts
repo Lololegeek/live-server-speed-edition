@@ -1,9 +1,13 @@
 import * as fs from "fs";
 import * as path from "path";
 import selfsigned from "selfsigned";
+import { CodedError } from "../core/errors";
 export function certificate(storage: string, cert?: string, key?: string) {
   if (Boolean(cert) !== Boolean(key))
-    throw new Error("Both TLS certificate and private key are required.");
+    throw new CodedError(
+      "errTlsPair",
+      "Both TLS certificate and private key are required.",
+    );
   if (cert && key)
     return { cert: fs.readFileSync(cert), key: fs.readFileSync(key) };
   fs.mkdirSync(storage, { recursive: true });

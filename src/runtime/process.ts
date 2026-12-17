@@ -2,6 +2,7 @@ import { spawn, ChildProcess } from "child_process";
 import * as net from "net";
 import * as http from "http";
 import * as https from "https";
+import { CodedError, cancelled } from "../core/errors";
 export function managedProcess(
   command: string,
   args: string[],
@@ -33,7 +34,11 @@ export function managedProcess(
     log(String(error));
   });
   child.on("exit", (code, signal) => {
-    failure = new Error(`Process exited (${code ?? signal})${recentOutput}`);
+    failure = new CodedError(
+      "errProcessExited",
+      `Process exited (${code ?? signal})${recentOutput}`,
+      [String(code ?? signal)],
+    );
     log(String(failure));
   });
   child.stdout?.on("data", output);
@@ -43,7 +48,7 @@ export function managedProcess(
     ready: async (url, signal) => {
       const deadline = Date.now() + 60000;
       while (Date.now() < deadline) {
-        if (signal?.aborted) throw new Error("Startup cancelled");
+        if (signal?.aborted) throw cancelled();
         if (failure) throw failure;
         const ok = await new Promise<boolean>((resolve) => {
           const req = (url.protocol === "https:" ? https : http).get(
@@ -62,7 +67,8 @@ export function managedProcess(
         if (ok) return;
         await new Promise((resolve) => setTimeout(resolve, 150));
       }
-      throw new Error(
+      throw new CodedError(
+        "errDevServerTimeout",
         "Development server did not become ready within 60 seconds. Check logs and upstream URL.",
       );
     },
@@ -121,7 +127,8 @@ export async function assertAvailable(url: URL): Promise<void> {
     });
   });
   if (busy)
-    throw new Error(
+    throw new CodedError(
+      "errUpstreamBusy",
       "Upstream port is already occupied. Use Attach existing localhost server, or stop the old process.",
     );
 }

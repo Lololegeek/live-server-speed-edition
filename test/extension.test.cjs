@@ -111,3 +111,38 @@ test("every language has the same translation keys as English", () => {
       assert.ok(String(value).trim(), `${code}.${key} is empty`);
   }
 });
+
+test("runtime errors are shown in the user's language, with English kept for logs", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const { TRANSLATIONS } = require("../dist/ui/translations");
+  const { CodedError, describeError } = require("../dist/core/errors");
+  const { validateHeaders } = require("../dist/core/headers");
+  const { localTarget } = require("../dist/core/network");
+  const fr = (key) => TRANSLATIONS.fr[key];
+
+  // Every code an error can carry has a translation, with the same {n} slots.
+  const source = fs.readFileSync(path.join(__dirname, "../src/core/errors.ts"), "utf8");
+  const codes = [...source.match(/export type ErrorCode =([^;]+);/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.ok(codes.length >= 10);
+  for (const code of [...codes, "errPortInUse", "errPortDenied"])
+    for (const [language, table] of Object.entries(TRANSLATIONS)) {
+      assert.ok(table[code], `${language}.${code} is missing`);
+      const slots = (text) => (text.match(/\{\d+\}/g) || []).sort().join();
+      assert.equal(slots(table[code]), slots(TRANSLATIONS.en[code]), `${language}.${code}`);
+    }
+
+  let error;
+  try { validateHeaders({ "Bad Header": "x" }); } catch (e) { error = e; }
+  assert.ok(error instanceof CodedError);
+  assert.equal(error.message, "Invalid response header: Bad Header");
+  assert.equal(String(error), "Error: Invalid response header: Bad Header");
+  assert.equal(describeError(error, fr), "En-tête de réponse invalide : Bad Header");
+
+  assert.throws(() => localTarget("http://example.com"), (e) =>
+    describeError(e, fr) === TRANSLATIONS.fr.errUpstreamNotLocal);
+
+  const busy = Object.assign(new Error("listen EADDRINUSE"), { code: "EADDRINUSE", syscall: "listen", port: 5500 });
+  assert.equal(describeError(busy, fr), TRANSLATIONS.fr.errPortInUse.replace("{0}", "5500"));
+  assert.equal(describeError(new Error("Something else"), fr), "Something else");
+  assert.equal(describeError("plain text", fr), "plain text");
+});
