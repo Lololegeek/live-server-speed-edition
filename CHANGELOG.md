@@ -8,6 +8,7 @@
 - CLI: `--inject` adds CSS or JS files from the served folder to every page.
 - CLI: `--console` prints the page's console messages and uncaught errors; with `--json` they arrive as `console` events with `level` and `message`.
 - CLI: `live-server-se.json` in the current folder, or a file passed with `--config`, holds default options; command line options win, and `--no-config` ignores the file. A file found by itself cannot set `script`, `php-path` or `pm`.
+- CLI: `live-server-se init [folder] [options]` writes those options to `live-server-se.json` (`--force` replaces an existing file).
 - Extension: VS Code completes and checks `live-server-se.json` with the new JSON schema in `schemas/`.
 
 ## 1.3.1
