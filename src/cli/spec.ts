@@ -8,6 +8,7 @@ import { inside } from "../core/paths";
 import { localTarget } from "../core/network";
 import { validateHeaders } from "../core/headers";
 import { certificate } from "../server/tls";
+import { apiRoutes } from "../server/apiRoutes";
 
 function mode(args: CliArgs): Mode {
   const chosen = [
@@ -73,10 +74,38 @@ export function certStorage(): string {
   return path.join(os.homedir(), ".live-server-se", "certs");
 }
 
+function routes(args: CliArgs) {
+  for (const r of args.api) {
+    try {
+      apiRoutes([r]);
+    } catch (error) {
+      throw new ArgsError(
+        `Invalid API route ${r.prefix}=${r.target}: ${(error as Error).message}`,
+      );
+    }
+  }
+  return args.api.map((r) => ({ ...r }));
+}
+
+function injected(args: CliArgs, root: string): string[] {
+  const real = fs.realpathSync(root);
+  return args.inject.map((file) => {
+    const target = path.resolve(root, file);
+    if (!/\.(css|js)$/i.test(target))
+      throw new ArgsError(`--inject only takes .css or .js files: ${file}`);
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile())
+      throw new ArgsError(`--inject file does not exist: ${target}`);
+    if (!inside(real, fs.realpathSync(target)))
+      throw new ArgsError(`--inject files must be inside the served folder: ${file}`);
+    return target;
+  });
+}
+
 export function runtimeOptions(
   args: CliArgs,
   media: string,
   log: Logger,
+  root = path.resolve(args.root),
 ): RuntimeOptions {
   if (Boolean(args.cert) !== Boolean(args.key))
     throw new ArgsError("--cert and --key must be used together.");
@@ -86,9 +115,9 @@ export function runtimeOptions(
     media,
     log,
     protectLAN: true,
-    browserConsole: false,
-    apiProxy: [],
-    injectedFiles: [],
+    browserConsole: args.console,
+    apiProxy: routes(args),
+    injectedFiles: injected(args, root),
     php: args.phpPath,
     packageManager: args.packageManager,
     spa: args.spa,

@@ -7,18 +7,23 @@ Options accept `--name value` and `--name=value`. Repeatable options can be give
 
 ## Server
 
-| Option                   | Default      | Description                                                                        |
-| ------------------------ | ------------ | ---------------------------------------------------------------------------------- |
-| `[folder]`               | `.`          | Folder to serve                                                                    |
-| `-p, --port <n>`         | `5500`       | Port to listen on. `0` picks any free port                                         |
-| `--host <address>`       | `127.0.0.1`  | Address to bind                                                                    |
-| `--lan`                  | off          | Listen on `0.0.0.0` and protect access with a private token in the printed URL     |
-| `-e, --entry <file>`     | `index.html` | Page to open, relative to the folder. `index.php` with `--php`                     |
-| `--https`                | off          | Serve over HTTPS. A self-signed certificate is cached in `~/.live-server-se/certs` |
-| `--cert <file>`          |              | PEM certificate, used with `--key` and `--https`                                   |
-| `--key <file>`           |              | PEM private key, used with `--cert` and `--https`                                  |
-| `--header "Name: value"` |              | Add a response header. Repeatable                                                  |
-| `--no-spa`               | SPA on       | Return 404 for unknown routes instead of `index.html`                              |
+| Option                     | Default      | Description                                                                          |
+| -------------------------- | ------------ | ------------------------------------------------------------------------------------ |
+| `[folder]`                 | `.`          | Folder to serve                                                                      |
+| `-p, --port <n>`           | `5500`       | Port to listen on. `0` picks any free port                                           |
+| `--host <address>`         | `127.0.0.1`  | Address to bind                                                                      |
+| `--lan`                    | off          | Listen on `0.0.0.0` and protect access with a private token in the printed URL       |
+| `-e, --entry <file>`       | `index.html` | Page to open, relative to the folder. `index.php` with `--php`                       |
+| `--https`                  | off          | Serve over HTTPS. A self-signed certificate is cached in `~/.live-server-se/certs`   |
+| `--cert <file>`            |              | PEM certificate, used with `--key` and `--https`                                     |
+| `--key <file>`             |              | PEM private key, used with `--cert` and `--https`                                    |
+| `--header "Name: value"`   |              | Add a response header. Repeatable                                                    |
+| `--no-spa`                 | SPA on       | Return 404 for unknown routes instead of `index.html`                                |
+| `--api <prefix=url>`       |              | Forward requests under a path prefix to a localhost backend, prefix kept. Repeatable |
+| `--api-strip <prefix=url>` |              | Same as `--api`, but the prefix is removed before forwarding. Repeatable             |
+| `--inject <file>`          |              | Add a `.css` or `.js` file from the served folder to every page. Repeatable          |
+
+`--api /api=http://localhost:3000` sends `/api/users?q=1` to `http://localhost:3000/api/users?q=1`; `--api-strip /api=http://localhost:3000` sends it to `/users?q=1`. Targets must be `localhost`, `127.0.0.1` or `[::1]` origins without a path, and the longest matching prefix wins. Injected files are added to the page, never written into your files.
 
 ## Runtimes
 
@@ -49,12 +54,13 @@ Only one of `--php`, `--proxy` and `--script` can be used at a time. Without any
 
 ## Output
 
-| Option           | Default | Description                                                              |
-| ---------------- | ------- | ------------------------------------------------------------------------ |
-| `-o, --open`     | on      | Open the default browser                                                 |
-| `--no-open`      |         | Do not open a browser                                                    |
-| `--json`         | off     | One JSON object per line on stdout. See [AI agents](/docs/cli/ai-agents) |
-| `--log-requests` | off     | Log every HTTP request. Errors are always logged                         |
-| `-q, --quiet`    | off     | Only print the URL and errors                                            |
-| `-v, --version`  |         | Print the version                                                        |
-| `-h, --help`     |         | Print the help                                                           |
+| Option           | Default | Description                                                                    |
+| ---------------- | ------- | ------------------------------------------------------------------------------ |
+| `-o, --open`     | on      | Open the default browser                                                       |
+| `--no-open`      |         | Do not open a browser                                                          |
+| `--json`         | off     | One JSON object per line on stdout. See [AI agents](/docs/cli/ai-agents)       |
+| `--log-requests` | off     | Log every HTTP request. Errors are always logged                               |
+| `--console`      | off     | Print the page's console messages and uncaught errors (JSON: `console` events) |
+| `-q, --quiet`    | off     | Only print the URL and errors                                                  |
+| `-v, --version`  |         | Print the version                                                              |
+| `-h, --help`     |         | Print the help                                                                 |

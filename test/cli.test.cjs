@@ -165,3 +165,107 @@ test("CLI process prints a JSON ready line and exits on a signal", async (t) => 
   child.kill("SIGTERM");
   await exited;
 });
+
+test("CLI API routes, injected files and console flag", async (t) => {
+  const root = await fixture(t);
+  await fs.writeFile(path.join(root, "extra.css"), "body{color:red}");
+  const a = parseArgs([
+    "--api",
+    "/api=http://127.0.0.1:3000",
+    "--api-strip=/backend=http://localhost:4000",
+    "--inject",
+    "extra.css",
+    "--console",
+  ]);
+  assert.deepEqual(a.api, [
+    { prefix: "/api", target: "http://127.0.0.1:3000", stripPrefix: false },
+    { prefix: "/backend", target: "http://localhost:4000", stripPrefix: true },
+  ]);
+  assert.deepEqual(a.inject, ["extra.css"]);
+  assert.equal(a.console, true);
+  assert.throws(() => parseArgs(["--api", "/api"]), ArgsError);
+  assert.throws(() => parseArgs(["--api", "=http://localhost:1"]), ArgsError);
+  const o = runtimeOptions(a, "media", () => {}, root);
+  assert.equal(o.browserConsole, true);
+  assert.equal(o.apiProxy.length, 2);
+  assert.deepEqual(o.injectedFiles, [path.join(root, "extra.css")]);
+  const bad = (argv) => () =>
+    runtimeOptions(parseArgs(argv), "media", () => {}, root);
+  assert.throws(bad(["--api", "/api=http://example.com"]), ArgsError);
+  assert.throws(bad(["--api", "/api/=http://localhost:3000"]), ArgsError);
+  assert.throws(bad(["--api", "/api=http://localhost:3000/v1"]), ArgsError);
+  assert.throws(bad(["--inject", "index.html"]), ArgsError);
+  assert.throws(bad(["--inject", "missing.js"]), ArgsError);
+  assert.throws(bad(["--inject", "../outside.css"]), ArgsError);
+});
+
+test("CLI run forwards API routes, injects files and reports console events", async (t) => {
+  const http = require("node:http");
+  const { WebSocket } = require("ws");
+  const root = await fixture(t);
+  await fs.writeFile(path.join(root, "extra.js"), "window.extra = 1;");
+  const backend = http.createServer((req, res) => res.end("backend " + req.url));
+  await new Promise((resolve) => backend.listen(0, "127.0.0.1", resolve));
+  t.after(() => backend.close());
+  const target = "http://127.0.0.1:" + backend.address().port;
+  const lines = [];
+  const write = process.stdout.write;
+  process.stdout.write = (chunk) => {
+    String(chunk)
+      .split("\n")
+      .filter(Boolean)
+      .forEach((l) => lines.push(JSON.parse(l)));
+    return true;
+  };
+  let started;
+  try {
+    started = await run([
+      root,
+      "--port",
+      "0",
+      "--no-open",
+      "--json",
+      "--api",
+      "/api=" + target,
+      "--api-strip",
+      "/strip=" + target,
+      "--inject",
+      "extra.js",
+      "--console",
+    ]);
+    t.after(() => started.server.close());
+    const origin = new URL(started.url).origin;
+    assert.equal(
+      await (await fetch(origin + "/api/users?q=1")).text(),
+      "backend /api/users?q=1",
+    );
+    assert.equal(
+      await (await fetch(origin + "/strip/users")).text(),
+      "backend /users",
+    );
+    const client = await (await fetch(origin + "/__live_server_se/client.js")).text();
+    assert.match(client, /__liveServerSEConsole=true/);
+    assert.match(client, /\/__live_server_se\/injected\/0/);
+    assert.equal(
+      await (await fetch(origin + "/__live_server_se/injected/0")).text(),
+      "window.extra = 1;",
+    );
+    const ws = new WebSocket(origin.replace("http", "ws") + "/__live_server_se/ws", {
+      origin,
+    });
+    await new Promise((resolve, reject) => {
+      ws.on("open", resolve);
+      ws.on("error", reject);
+    });
+    ws.send(JSON.stringify({ type: "console", level: "warn", message: "hello\nagent" }));
+    for (let i = 0; i < 50 && !lines.some((l) => l.event === "console"); i++)
+      await new Promise((r) => setTimeout(r, 20));
+    ws.close();
+  } finally {
+    process.stdout.write = write;
+  }
+  const event = lines.find((l) => l.event === "console");
+  assert.ok(event, "a console event is printed");
+  assert.equal(event.level, "warn");
+  assert.equal(event.message, "hello\nagent");
+});

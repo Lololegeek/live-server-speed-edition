@@ -51,7 +51,10 @@ export async function run(
     }
     const spec = launchSpec(args, cwd);
     const log = (m: string) => reporter.log(m);
-    const server = await launch(spec, runtimeOptions(args, mediaFolder(), log));
+    const options = runtimeOptions(args, mediaFolder(), log, spec.root);
+    if (args.console)
+      options.onConsole = (level, message) => reporter.console(level, message);
+    const server = await launch(spec, options);
     const url = spec.entry ? entryUrl(server.url, spec.entry) : server.url;
     reporter.ready({ url, root: spec.root, mode: spec.mode });
     if (args.open) openBrowser(url, log);
