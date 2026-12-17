@@ -1,6 +1,14 @@
 import * as vscode from "vscode";
+import { t } from "../ui/i18n";
 import { Controller } from "../core/controller";
 import { Launch } from "../core/types";
+const SESSION_ACTIONS = {
+  open: "sessionOpenPreview",
+  logs: "sessionShowLogs",
+  stop: "sessionStop",
+  restart: "sessionRestart",
+  copy: "sessionCopyUrl",
+} as const;
 export class SessionManager implements vscode.Disposable {
   private sessions: Controller[];
   private selected: Controller;
@@ -44,26 +52,29 @@ export class SessionManager implements vscode.Disposable {
   async manage() {
     const pick = await vscode.window.showQuickPick(
       this.sessions.map((s, index) => ({
-        label: `${s.active ? "$(radio-tower)" : "$(circle-outline)"} ${index + 1}: ${s.last?.mode || "Server"}`,
+        label: `${s.active ? "$(radio-tower)" : "$(circle-outline)"} ${index + 1}: ${s.last?.mode || t("sessionServer")}`,
         description: s.last ? `${s.last.workspace} • ${s.last.port}` : "",
         session: s,
       })),
-      { placeHolder: "Select a server session" },
+      { placeHolder: t("sessionPick") },
     );
     if (!pick) return;
     this.select(pick.session);
-    const action = await vscode.window.showQuickPick([
-      "Open preview",
-      "Show logs",
-      "Stop",
-      "Restart",
-      "Copy URL",
-    ]);
-    if (action === "Open preview") await this.reopen();
-    if (action === "Show logs") this.output.show(true);
-    if (action === "Stop") await this.stop();
-    if (action === "Restart" && this.last) await this.selected.start(this.last);
-    if (action === "Copy URL") await this.copy();
+    const action = (
+      await vscode.window.showQuickPick(
+        (["open", "logs", "stop", "restart", "copy"] as const).map((id) => ({
+          id,
+          label: t(SESSION_ACTIONS[id]),
+        })),
+        { placeHolder: t("sessionAction") },
+      )
+    )?.id;
+    if (action === "open") await this.reopen();
+    if (action === "logs") this.output.show(true);
+    if (action === "stop") await this.stop();
+    if (action === "restart" && this.last)
+      await this.selected.start(this.last);
+    if (action === "copy") await this.copy();
   }
   stop() {
     return this.selected.stop();

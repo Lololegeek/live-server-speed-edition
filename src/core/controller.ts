@@ -41,13 +41,13 @@ export class Controller implements vscode.Disposable {
     this.status.command = "fast-http-server.toggleServer";
     this.qr.command = "fast-http-server.showQr";
     this.qr.text = "$(qr-code)";
-    this.qr.tooltip = "QR code";
+    this.qr.tooltip = t("qrCodeTooltip");
     this.reopenButton.command = "fast-http-server.reopenWebview";
     this.reopenButton.text = "$(window)";
-    this.reopenButton.tooltip = "Reopen WebView";
+    this.reopenButton.tooltip = t("reopenWebviewTooltip");
     this.copyButton.command = "fast-http-server.copyUrl";
     this.copyButton.text = "$(link)";
-    this.copyButton.tooltip = "Copy preview URL";
+    this.copyButton.tooltip = t("copyUrlTooltip");
     this.render();
   }
   log = (message: string) =>
@@ -100,16 +100,14 @@ export class Controller implements vscode.Disposable {
     this.render();
     try {
       if (!vscode.workspace.isTrusted)
-        throw new Error(
-          "Trust this workspace before running a preview or project script.",
-        );
+        throw new Error(t("trustWorkspace"));
       await this.stop();
       this.spec = spec;
       this.startup = new AbortController();
       this.running = await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: "Live Server SE: preparing preview",
+          title: t("preparingPreview"),
           cancellable: true,
         },
         async (progress, token) => {
@@ -127,7 +125,7 @@ export class Controller implements vscode.Disposable {
           }
         },
       );
-      if (this.startup.signal.aborted) throw new Error("Startup cancelled");
+      if (this.startup.signal.aborted) throw new Error(t("startupCancelled"));
       if (spec.instant && this.running.update)
         for (const doc of vscode.workspace.textDocuments)
           if (doc.isDirty)
@@ -165,9 +163,7 @@ export class Controller implements vscode.Disposable {
   async showQr() {
     if (!this.running || !this.spec) return;
     if (this.spec.host === "127.0.0.1" || this.spec.host === "localhost") {
-      vscode.window.showInformationMessage(
-        "Restart with Local network access to use this URL on your phone.",
-      );
+      vscode.window.showInformationMessage(t("qrNeedsNetwork"));
       return;
     }
     await this.preview.qr(entryUrl(this.running.url, this.spec.entry));

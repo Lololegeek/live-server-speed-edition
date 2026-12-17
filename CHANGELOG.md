@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Session management, launch profiles, injected file prompts, extension errors and the WebView file information panel now follow the extension language in all ten supported languages.
+
 ## 1.3.1
 
 ### Added
