@@ -42,6 +42,11 @@ Reload:
       --poll             Use polling (network drives, WSL, containers)
       --no-watch         Do not watch files
 
+Config:
+      --config <file>    Read options from a JSON file (command line options win)
+      --no-config        Ignore live-server-se.json in the current folder
+                         (read by default; it cannot set script, php-path or pm)
+
 Output:
   -o, --open             Open the default browser (default)
       --no-open          Do not open a browser (for scripts and AI agents)
@@ -60,5 +65,6 @@ Examples:
   live-server-se . --php
   live-server-se . --script dev --upstream http://localhost:5173
   live-server-se . --api /api=http://localhost:3000 --console
+  live-server-se --config live-server-se.json
   live-server-se install-extension
 `;

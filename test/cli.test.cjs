@@ -269,3 +269,95 @@ test("CLI run forwards API routes, injects files and reports console events", as
   assert.equal(event.level, "warn");
   assert.equal(event.message, "hello\nagent");
 });
+
+test("CLI config file: options, paths, precedence and safety", async (t) => {
+  const { findConfig, CONFIG_FILE } = require("../dist/cli/configFile");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "se-config-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, CONFIG_FILE);
+  const write = (data) => fs.writeFile(file, JSON.stringify(data));
+  await write({
+    $schema: "ignored",
+    root: "site",
+    port: 8080,
+    open: false,
+    spa: false,
+    lan: true,
+    ignore: ["dist/**", "tmp/**"],
+    headers: { "X-Test": "yes" },
+    cert: "certs/dev.pem",
+    key: "certs/dev-key.pem",
+    https: true,
+  });
+  const config = findConfig(undefined, false, dir);
+  assert.equal(config.file, file);
+  assert.equal(config.root, path.join(dir, "site"));
+  const cli = parseArgs(["--port", "0"]);
+  const merged = parseArgs([...config.argv, "--port", "0"]);
+  assert.equal(cli.rootGiven, false);
+  assert.equal(merged.port, 0, "command line wins");
+  assert.equal(merged.open, false);
+  assert.equal(merged.spa, false);
+  assert.equal(merged.lan, true);
+  assert.equal(merged.https, true);
+  assert.deepEqual(merged.ignored, ["dist/**", "tmp/**"]);
+  assert.deepEqual(merged.headers, { "X-Test": "yes" });
+  assert.equal(merged.cert, path.join(dir, "certs", "dev.pem"));
+  assert.equal(merged.key, path.join(dir, "certs", "dev-key.pem"));
+  assert.equal(parseArgs(["site"]).rootGiven, true);
+  assert.equal(findConfig(undefined, true, dir), undefined);
+  assert.throws(() => findConfig(CONFIG_FILE, true, dir), ArgsError);
+  for (const bad of [
+    { nope: 1 },
+    { help: true },
+    { config: "other.json" },
+    { port: true },
+    { lan: "yes" },
+    { entry: ["a", "b"] },
+    [1, 2],
+  ]) {
+    await write(bad);
+    assert.throws(() => findConfig(undefined, false, dir), ArgsError);
+  }
+  await fs.writeFile(file, "{ not json");
+  assert.throws(() => findConfig(undefined, false, dir), ArgsError);
+  await write({ script: "dev", upstream: "http://localhost:5173" });
+  assert.throws(
+    () => findConfig(undefined, false, dir),
+    /only read when you pass the file with --config/,
+  );
+  const explicit = findConfig(CONFIG_FILE, false, dir);
+  assert.deepEqual(parseArgs(explicit.argv).script, "dev");
+  assert.throws(() => findConfig("missing.json", false, dir), /not found/);
+});
+
+test("CLI run reads live-server-se.json from the current folder", async (t) => {
+  const root = await fixture(t);
+  await fs.mkdir(path.join(root, "public"));
+  await fs.writeFile(path.join(root, "public", "index.html"), "<body>pub</body>");
+  await fs.writeFile(
+    path.join(root, "live-server-se.json"),
+    JSON.stringify({ root: "public", port: 0, open: false, json: true }),
+  );
+  const lines = [];
+  const write = process.stdout.write;
+  process.stdout.write = (chunk) => {
+    String(chunk)
+      .split("\n")
+      .filter(Boolean)
+      .forEach((l) => lines.push(JSON.parse(l)));
+    return true;
+  };
+  let started;
+  try {
+    started = await run([], root);
+  } finally {
+    process.stdout.write = write;
+  }
+  t.after(() => started.server.close());
+  const ready = lines.find((l) => l.event === "ready");
+  assert.equal(await fs.realpath(ready.root), await fs.realpath(path.join(root, "public")));
+  assert.ok(lines.some((l) => l.event === "log" && /Using config/.test(l.message)));
+  assert.match(await (await fetch(started.url)).text(), /pub/);
+  await started.server.close();
+});

@@ -35,12 +35,16 @@ export interface CliArgs {
   json: boolean;
   help: boolean;
   version: boolean;
+  config?: string;
+  noConfig: boolean;
+  /** True when the folder to serve was given on the command line. */
+  rootGiven: boolean;
 }
 
 export class ArgsError extends Error {}
 
-type Kind = "flag" | "value" | "list";
-interface Spec {
+export type Kind = "flag" | "value" | "list";
+export interface Spec {
   key:
     | keyof CliArgs
     | "noOpen"
@@ -51,7 +55,7 @@ interface Spec {
   kind: Kind;
 }
 
-const OPTIONS: Record<string, Spec> = {
+export const OPTIONS: Record<string, Spec> = {
   "--port": { key: "port", kind: "value" },
   "-p": { key: "port", kind: "value" },
   "--host": { key: "host", kind: "value" },
@@ -85,6 +89,8 @@ const OPTIONS: Record<string, Spec> = {
   "--quiet": { key: "quiet", kind: "flag" },
   "-q": { key: "quiet", kind: "flag" },
   "--json": { key: "json", kind: "flag" },
+  "--config": { key: "config", kind: "value" },
+  "--no-config": { key: "noConfig", kind: "flag" },
   "--help": { key: "help", kind: "flag" },
   "-h": { key: "help", kind: "flag" },
   "--version": { key: "version", kind: "flag" },
@@ -117,6 +123,8 @@ export function defaults(): CliArgs {
     json: false,
     help: false,
     version: false,
+    noConfig: false,
+    rootGiven: false,
   };
 }
 
@@ -227,6 +235,9 @@ export function parseArgs(argv: string[]): CliArgs {
     throw new ArgsError(
       `Only one folder can be served, got: ${positional.join(" ")}`,
     );
-  if (positional[0]) args.root = positional[0];
+  if (positional[0]) {
+    args.root = positional[0];
+    args.rootGiven = true;
+  }
   return args;
 }
