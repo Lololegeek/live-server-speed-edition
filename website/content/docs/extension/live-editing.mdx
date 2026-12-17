@@ -1,9 +1,11 @@
 ---
 title: Live editing and reload
-description: See changes before saving, without losing your scroll position.
+description: See changes before saving, without losing your scroll position or what you typed in a form.
 ---
 
 With `liveServerSpeed.liveEditing` on (the default), edits are sent while you type. HTML and JavaScript changes reload the page. Stylesheet changes replace the stylesheet in place, so the page state is kept. After a full reload, the scroll position is restored when session storage is available.
+
+Form fields keep what you typed, and the field you were typing in keeps the focus and the cursor, so you can tweak a form's HTML or JavaScript without filling it in again. A field goes back to its new default when your edit changed that default, for example its `value` attribute. Password, file and hidden fields, and fields marked for card numbers with `autocomplete="cc-…"`, are never kept. Add `data-live-server-se-ignore` to a field or a form to leave it out too.
 
 ## PHP and frameworks
 

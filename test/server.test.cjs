@@ -626,3 +626,112 @@ test("explicit CSS/JS injection serves only configured files and uses editor ove
   const { responsiveScript } = require("../dist/ui/responsive");
   new (require("node:vm").Script)("const frame={};" + responsiveScript);
 });
+test("live reload keeps typed form values and focus, but not secrets or changed defaults", async () => {
+  const vm = require("node:vm");
+  const source = await fs.readFile("media/reload.js", "utf8");
+  const storage = new Map();
+  class Field {
+    constructor(props) {
+      Object.assign(
+        this,
+        { tagName: "INPUT", type: "text", id: "", name: "", value: "", defaultValue: "" },
+        props,
+      );
+    }
+    getAttribute(name) {
+      return name === "autocomplete" ? this.autocomplete || null : null;
+    }
+    closest() {
+      return this.ignored ? {} : null;
+    }
+    focus() {
+      this.focused = true;
+    }
+    setSelectionRange(start, end) {
+      this.selection = [start, end];
+    }
+  }
+  const page = () => [
+    new Field({ name: "q" }),
+    new Field({ type: "password", name: "pw" }),
+    new Field({ type: "checkbox", name: "ok", checked: false, defaultChecked: false }),
+    new Field({ name: "title", value: "Old", defaultValue: "Old" }),
+    new Field({ name: "card", autocomplete: "cc-number" }),
+    new Field({ name: "skip", ignored: true }),
+    new Field({
+      tagName: "SELECT",
+      type: "select-one",
+      name: "size",
+      options: [
+        { defaultSelected: true, selected: true },
+        { defaultSelected: false, selected: false },
+      ],
+    }),
+  ];
+  const load = (fields, activeElement) => {
+    let socket, onload;
+    const context = {
+      window: {},
+      parent: undefined,
+      location: { protocol: "http:", host: "localhost:5500", pathname: "/form.html", reload() {} },
+      sessionStorage: {
+        getItem: (k) => storage.get(k) ?? null,
+        setItem: (k, v) => storage.set(k, v),
+        removeItem: (k) => storage.delete(k),
+      },
+      document: {
+        readyState: "interactive",
+        activeElement,
+        querySelectorAll: () => fields,
+        addEventListener() {},
+      },
+      WebSocket: class {
+        constructor() {
+          socket = this;
+        }
+      },
+      scrollX: 0,
+      scrollY: 420,
+      scrollTo: (x, y) => (context.scrolled = [x, y]),
+      addEventListener: (type, fn) => type === "load" && (onload = fn),
+      setTimeout,
+      console,
+      URL,
+    };
+    context.parent = context.window;
+    vm.runInNewContext(source, context);
+    return { context, socket: () => socket, onload: () => onload };
+  };
+  const before = page();
+  Object.assign(before[0], { value: "hello", selectionStart: 2, selectionEnd: 4 });
+  before[1].value = "secret";
+  before[2].checked = true;
+  before[3].value = "Mine";
+  before[4].value = "4242";
+  before[5].value = "nope";
+  before[6].options[0].selected = false;
+  before[6].options[1].selected = true;
+  const first = load(before, before[0]);
+  first.socket().onmessage({ data: JSON.stringify({ type: "reload", paths: ["form.html"] }) });
+  const saved = storage.get("live-server-se:/form.html");
+  assert.ok(saved);
+  assert.doesNotMatch(saved, /secret|4242|nope/);
+
+  const after = page();
+  after[3].defaultValue = after[3].value = "New"; // the HTML changed this default
+  const second = load(after, null);
+  assert.equal(after[0].value, "hello");
+  assert.equal(after[0].focused, true);
+  assert.deepEqual(after[0].selection, [2, 4]);
+  assert.equal(after[1].value, "");
+  assert.equal(after[2].checked, true);
+  assert.equal(after[3].value, "New");
+  assert.equal(after[4].value, "");
+  assert.deepEqual(
+    after[6].options.map((o) => o.selected),
+    [false, true],
+  );
+  second.onload()();
+  assert.deepEqual(second.context.scrolled, [0, 420]);
+  assert.equal(storage.size, 0);
+});
