@@ -2,13 +2,86 @@
   if (window.__liveServerSE) return;
   window.__liveServerSE = true;
   const key = "live-server-se:" + location.pathname;
+  // Form fields the user typed into survive a reload, unless the page's own
+  // HTML changed that field's default. Secrets and files are never kept.
+  const skipped = /^(password|file|hidden|submit|button|reset|image)$/i;
+  const fields = () => {
+    const seen = {};
+    const list = [];
+    (document.querySelectorAll?.("input, textarea, select") || []).forEach((el) => {
+      if (
+        skipped.test(el.type || "") ||
+        el.closest?.("[data-live-server-se-ignore]") ||
+        /^cc-/i.test(el.getAttribute?.("autocomplete") || "")
+      )
+        return;
+      const base = [el.tagName, el.type || "", el.id || el.name || ""].join("|");
+      seen[base] = (seen[base] || 0) + 1;
+      list.push([base + "|" + seen[base], el]);
+    });
+    return list;
+  };
+  const snapshot = (el) =>
+    el.tagName === "SELECT"
+      ? {
+          d: Array.from(el.options, (o) => o.defaultSelected),
+          v: Array.from(el.options, (o) => o.selected),
+        }
+      : /^(checkbox|radio)$/i.test(el.type || "")
+        ? { d: el.defaultChecked, v: el.checked }
+        : { d: el.defaultValue, v: el.value };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const saveForm = () => {
+    const form = {};
+    let focus;
+    for (const [id, el] of fields()) {
+      const s = snapshot(el);
+      if (!same(s.d, s.v) && JSON.stringify(s).length < 50000) form[id] = s;
+      if (el === document.activeElement) {
+        focus = { id };
+        try {
+          focus.start = el.selectionStart;
+          focus.end = el.selectionEnd;
+        } catch {}
+      }
+    }
+    return { form, focus };
+  };
+  const restoreForm = (state) => {
+    for (const [id, el] of fields()) {
+      const saved = state.form?.[id];
+      if (saved && same(snapshot(el).d, saved.d)) {
+        if (el.tagName === "SELECT")
+          Array.from(el.options).forEach((o, i) => (o.selected = !!saved.v[i]));
+        else if (/^(checkbox|radio)$/i.test(el.type || ""))
+          el.checked = !!saved.v;
+        else el.value = String(saved.v);
+      }
+      if (state.focus?.id === id) {
+        el.focus?.({ preventScroll: true });
+        try {
+          if (state.focus.start != null)
+            el.setSelectionRange(state.focus.start, state.focus.end);
+        } catch {}
+      }
+    }
+  };
   try {
     const state = JSON.parse(sessionStorage.getItem(key) || "null");
     if (state) {
+      sessionStorage.removeItem(key);
+      if (state.form || state.focus) {
+        if (document.readyState === "loading")
+          document.addEventListener(
+            "DOMContentLoaded",
+            () => restoreForm(state),
+            { once: true },
+          );
+        else restoreForm(state);
+      }
       addEventListener("load", () => scrollTo(state.x, state.y), {
         once: true,
       });
-      sessionStorage.removeItem(key);
     }
   } catch {}
   let retry = 250;
@@ -45,8 +118,15 @@
         });
         if (changed) return;
       }
+      let form = {};
       try {
-        sessionStorage.setItem(key, JSON.stringify({ x: scrollX, y: scrollY }));
+        form = saveForm();
+      } catch {}
+      try {
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({ x: scrollX, y: scrollY, ...form }),
+        );
       } catch {}
       location.reload();
     };
