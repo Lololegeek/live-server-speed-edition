@@ -100,3 +100,14 @@ test("session manager keeps independent launches and broadcasts edits and shutdo
     Module._load = original;
   }
 });
+
+test("every language has the same translation keys as English", () => {
+  const { TRANSLATIONS } = require("../dist/ui/translations");
+  const english = Object.keys(TRANSLATIONS.en).sort();
+  assert.ok(english.length > 0);
+  for (const [code, table] of Object.entries(TRANSLATIONS)) {
+    assert.deepEqual(Object.keys(table).sort(), english, code);
+    for (const [key, value] of Object.entries(table))
+      assert.ok(String(value).trim(), `${code}.${key} is empty`);
+  }
+});

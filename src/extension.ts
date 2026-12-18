@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { t } from "./ui/i18n";
 import * as path from "path";
 import { selectInjectedFiles } from "./commands/injectedFiles";
 import { SessionManager } from "./sessions/manager";
@@ -78,18 +79,18 @@ export function activate(context: vscode.ExtensionContext) {
     if (!uri) return;
     const workspace = vscode.workspace.getWorkspaceFolder(uri);
     if (!workspace || workspace.uri.fsPath !== last.workspace)
-      throw new Error("Choose parameters for this workspace first.");
+      throw new Error(t("chooseParamsFirst"));
     const rel = path.relative(last.root, uri.fsPath);
     if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel))
-      throw new Error("File is outside the served root.");
+      throw new Error(t("fileOutsideRoot"));
     await app.start({ ...last, entry: rel.split(path.sep).join("/") });
   });
   command("instantPreview", async () => {
     const doc = vscode.window.activeTextEditor?.document;
     if (!doc || doc.languageId !== "html")
-      throw new Error("Open an HTML document first.");
+      throw new Error(t("openHtmlFirst"));
     const workspace = vscode.workspace.getWorkspaceFolder(doc.uri);
-    if (!workspace) throw new Error("Open the HTML file in a workspace.");
+    if (!workspace) throw new Error(t("openHtmlInWorkspace"));
     const spec: Launch = {
       workspace: workspace.uri.fsPath,
       root: workspace.uri.fsPath,

@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { t } from "../ui/i18n";
 import * as fs from "fs";
 import { Launch } from "../core/types";
 export class Profiles {
@@ -8,10 +9,10 @@ export class Profiles {
   }
   async save(spec?: Launch) {
     if (!spec)
-      throw new Error("Configure or launch a server before saving a profile.");
+      throw new Error(t("profileNeedsLaunch"));
     const name = await vscode.window.showInputBox({
-      prompt: "Profile name",
-      validateInput: (v) => (v.trim() ? undefined : "Enter a name"),
+      prompt: t("profileName"),
+      validateInput: (v) => (v.trim() ? undefined : t("profileNameRequired")),
     });
     if (!name) return;
     const entries = this.entries;
@@ -26,7 +27,7 @@ export class Profiles {
   async pick(remove = false): Promise<Launch | undefined> {
     const entries = this.entries;
     const name = await vscode.window.showQuickPick(Object.keys(entries), {
-      placeHolder: remove ? "Delete profile" : "Launch profile",
+      placeHolder: remove ? t("profileDelete") : t("profileLaunch"),
     });
     if (!name) return;
     if (remove) {
@@ -36,7 +37,7 @@ export class Profiles {
     }
     const spec = entries[name];
     if (!fs.existsSync(spec.workspace) || !fs.existsSync(spec.root))
-      throw new Error("Profile folder no longer exists.");
+      throw new Error(t("profileMissingFolder"));
     return { ...spec };
   }
 }

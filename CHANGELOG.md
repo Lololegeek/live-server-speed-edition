@@ -12,6 +12,10 @@
 - Extension: VS Code completes and checks `live-server-se.json` with the new JSON schema in `schemas/`.
 - Live reload keeps the values typed into form fields and the focused field, as it already kept the scroll position. A field resets when the edit changed its default. Password, file, hidden and card number fields are never kept, and `data-live-server-se-ignore` leaves out a field or a form.
 
+### Changed
+
+- Session management, launch profiles, injected file prompts, extension errors and the WebView file information panel now follow the extension language in all ten supported languages.
+
 ## 1.3.1
 
 ### Added

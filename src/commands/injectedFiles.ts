@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { t } from "../ui/i18n";
 import * as path from "path";
 import * as fs from "fs";
 import { inside } from "../core/paths";
@@ -15,7 +16,7 @@ export async function selectInjectedFiles(clear = false) {
         canSelectMany: true,
         defaultUri: folder.uri,
         filters: { "CSS / JavaScript": ["css", "js"] },
-        openLabel: "Inject into previews",
+        openLabel: t("injectOpenLabel"),
       });
   if (!files) return;
   const root = fs.realpathSync(folder.uri.fsPath);
@@ -24,13 +25,11 @@ export async function selectInjectedFiles(clear = false) {
       !inside(root, fs.realpathSync(file.fsPath)) ||
       !/\.(css|js)$/i.test(file.fsPath)
     )
-      throw new Error("Select CSS/JS files inside this workspace.");
+      throw new Error(t("injectInsideWorkspace"));
     return path.relative(folder.uri.fsPath, file.fsPath);
   });
   await vscode.workspace
     .getConfiguration("liveServerSpeed", folder.uri)
     .update("injectedFiles", paths, vscode.ConfigurationTarget.WorkspaceFolder);
-  vscode.window.showInformationMessage(
-    "Preview injection updated. Restart affected sessions.",
-  );
+  vscode.window.showInformationMessage(t("injectUpdated"));
 }
