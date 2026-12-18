@@ -9,6 +9,7 @@ import { entryUrl } from "../core/paths";
 import { Running } from "../core/types";
 import { installExtension } from "./extension/command";
 import { findConfig } from "./configFile";
+import { initCommand } from "./init";
 
 export interface Started {
   url: string;
@@ -27,7 +28,7 @@ function friendly(error: unknown): string {
 
 /**
  * Starts the server for the given arguments. Returns undefined when the run
- * only printed help or the version, or ran install-extension, and throws
+ * only printed help or the version, or ran init or install-extension, and throws
  * after reporting any error.
  */
 export async function run(
@@ -38,6 +39,12 @@ export async function run(
   try {
     if (argv[0] === "install-extension") {
       process.exitCode = await installExtension(argv.slice(1));
+      return undefined;
+    }
+    if (argv[0] === "init") {
+      process.exitCode = initCommand(argv.slice(1), cwd, (t) =>
+        process.stdout.write(t),
+      );
       return undefined;
     }
     let args = parseArgs(argv);

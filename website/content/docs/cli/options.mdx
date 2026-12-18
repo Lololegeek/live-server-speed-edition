@@ -94,3 +94,15 @@ With the VS Code extension installed, the editor completes and checks the keys o
 | `--no-config`     | Ignore `live-server-se.json` in the current folder                |
 
 A `live-server-se.json` that the CLI finds by itself may come with a project you just cloned, so it cannot set `script`, `php-path` or `pm`, which start programs. Pass the file with `--config` to allow them.
+
+### Create the file with `init`
+
+`live-server-se init` takes the same folder and options as a normal run and writes them to `live-server-se.json` in the current folder, so you can try a command once and then keep it:
+
+```bash
+live-server-se ./site --port 8080 --no-open        # try it
+live-server-se init ./site --port 8080 --no-open   # keep it
+live-server-se                                     # next time
+```
+
+With no options it writes the defaults. It refuses to replace an existing file unless you add `--force`, and it checks the options first, so a typo fails before anything is written. If you save `--script`, `--php-path` or `--pm`, it reminds you to run the file with `--config`. To serve a folder that is literally named `init`, write `./init`.
