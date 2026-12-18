@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an idea for the extension, the CLI or the docs
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or workflow, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work. Mockups, commands or settings are welcome.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - VS Code extension
+        - Command line (live-server-se)
+        - Website / documentation

@@ -8,6 +8,8 @@ import { launch } from "../runtime/launch";
 import { entryUrl } from "../core/paths";
 import { Running } from "../core/types";
 import { installExtension } from "./extension/command";
+import { findConfig } from "./configFile";
+import { initCommand } from "./init";
 
 export interface Started {
   url: string;
@@ -26,7 +28,7 @@ function friendly(error: unknown): string {
 
 /**
  * Starts the server for the given arguments. Returns undefined when the run
- * only printed help or the version, or ran install-extension, and throws
+ * only printed help or the version, or ran init or install-extension, and throws
  * after reporting any error.
  */
 export async function run(
@@ -39,8 +41,24 @@ export async function run(
       process.exitCode = await installExtension(argv.slice(1));
       return undefined;
     }
-    const args = parseArgs(argv);
+    if (argv[0] === "init") {
+      process.exitCode = initCommand(argv.slice(1), cwd, (t) =>
+        process.stdout.write(t),
+      );
+      return undefined;
+    }
+    let args = parseArgs(argv);
     reporter = args.json ? jsonReporter(args.quiet) : textReporter(args.quiet);
+    const config =
+      args.help || args.version
+        ? undefined
+        : findConfig(args.config, args.noConfig, cwd);
+    if (config) {
+      args = parseArgs([...config.argv, ...argv]);
+      if (config.root && !args.rootGiven) args.root = config.root;
+    }
+    reporter = args.json ? jsonReporter(args.quiet) : textReporter(args.quiet);
+    if (config) reporter.log("Using config " + config.file);
     if (args.help) {
       process.stdout.write(USAGE);
       return undefined;
@@ -51,7 +69,10 @@ export async function run(
     }
     const spec = launchSpec(args, cwd);
     const log = (m: string) => reporter.log(m);
-    const server = await launch(spec, runtimeOptions(args, mediaFolder(), log));
+    const options = runtimeOptions(args, mediaFolder(), log, spec.root);
+    if (args.console)
+      options.onConsole = (level, message) => reporter.console(level, message);
+    const server = await launch(spec, options);
     const url = spec.entry ? entryUrl(server.url, spec.entry) : server.url;
     reporter.ready({ url, root: spec.root, mode: spec.mode });
     if (args.open) openBrowser(url, log);

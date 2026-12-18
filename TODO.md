@@ -28,7 +28,8 @@ The original main-branch roadmap is preserved below, with its current implementa
 - [x] Translate diagnostics thrown by the shared runtime (development server readiness, occupied upstream port, invalid settings, ports in use) in the extension; the CLI keeps English.
 - [ ] Additional real framework/monorepo integration fixtures beyond Vite React TSX.
 - [x] Progress/cancellation UI during initial copy and build readiness.
-- [ ] Restore browser state beyond scroll position; optional device synchronization.
+- [x] Restore browser state beyond scroll position (form values, focus and cursor).
+- [ ] Optional device synchronization.
 - [ ] Standalone GUI/EXE and optional browser companion extension.
 
 - [x] Workspace launch profiles and session management.

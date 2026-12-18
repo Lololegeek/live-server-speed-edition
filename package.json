@@ -35,6 +35,12 @@
     "live-server-se": "./dist/cli.js"
   },
   "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "live-server-se.json",
+        "url": "./schemas/live-server-se.schema.json"
+      }
+    ],
     "commands": [
       {
         "command": "fast-http-server.toggleServer",
@@ -388,7 +394,7 @@
     "vscode:prepublish": "npm run bundle",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "npm run compile && node --test test/extension.test.cjs test/server.test.cjs test/cli.test.cjs test/cli-extension.test.cjs",
+    "test": "npm run compile && node --test --test-timeout=120000 --test-force-exit test/extension.test.cjs test/server.test.cjs test/cli.test.cjs test/cli-extension.test.cjs",
     "check": "tsc -p . --noEmit",
     "package": "vsce package --no-dependencies",
     "bundle": "npm run compile && npm run bundle:extension && npm run bundle:cli",
