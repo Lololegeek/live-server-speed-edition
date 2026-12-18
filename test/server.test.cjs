@@ -735,3 +735,21 @@ test("live reload keeps typed form values and focus, but not secrets or changed 
   assert.deepEqual(second.context.scrolled, [0, 420]);
   assert.equal(storage.size, 0);
 });
+
+test("live editing copy is deleted with retries for files a stopped process still holds", async (t) => {
+  const root = await fixture(t);
+  const calls = [];
+  const original = require("node:fs").promises.rm;
+  require("node:fs").promises.rm = (target, options) => {
+    calls.push({ target, options });
+    return original(target, options);
+  };
+  t.after(() => (require("node:fs").promises.rm = original));
+  const copy = await mirror(root, () => {});
+  const temporary = path.dirname(copy.root);
+  await copy.close();
+  const removal = calls.find((c) => c.target === temporary);
+  assert.ok(removal, "the copy's folder should be deleted");
+  assert.ok(removal.options.maxRetries >= 5);
+  await assert.rejects(fs.access(temporary));
+});

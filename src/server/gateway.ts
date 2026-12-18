@@ -35,6 +35,8 @@ export interface GatewayOptions {
   extensions: string[];
   headers: Record<string, string>;
   log: (m: string) => void;
+  /** Receives forwarded browser console messages instead of log, when set. */
+  onConsole?: (level: string, message: string) => void;
   readFile?: (file: string) => string | undefined;
 }
 export async function gateway(o: GatewayOptions): Promise<Running> {
@@ -118,12 +120,14 @@ export async function gateway(o: GatewayOptions): Promise<Running> {
         if (
           event.type === "console" &&
           ["log", "warn", "error", "info"].includes(event.level)
-        )
-          o.log(
-            `[Browser ${event.level}] ${String(event.message)
-              .slice(0, 4000)
-              .replace(/[\r\n]/g, " ")}`,
-          );
+        ) {
+          const message = String(event.message).slice(0, 4000);
+          if (o.onConsole) o.onConsole(event.level, message);
+          else
+            o.log(
+              `[Browser ${event.level}] ${message.replace(/[\r\n]/g, " ")}`,
+            );
+        }
       } catch {}
     });
   });

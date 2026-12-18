@@ -158,7 +158,7 @@ live-server-se . --proxy http://localhost:3000   # live reload in front of your 
 live-server-se . --script dev --upstream http://localhost:5173
 ```
 
-Run `live-server-se --help` for every option: `--port` (0 picks a free port), `--host`, `--lan` (local network with a private access token), `--entry`, `--https` with optional `--cert`/`--key`, `--header`, `--no-spa`, `--ignore`, `--ext`, `--debounce`, `--poll`, `--no-watch`, `--log-requests`, `--quiet` and `--json`. Self-signed certificates are cached in `~/.live-server-se/certs`. Ctrl+C or a termination signal stops the server and any process it started.
+Run `live-server-se --help` for every option: `--port` (0 picks a free port), `--host`, `--lan` (local network with a private access token), `--entry`, `--https` with optional `--cert`/`--key`, `--header`, `--no-spa`, `--ignore`, `--ext`, `--debounce`, `--poll`, `--no-watch`, `--log-requests`, `--quiet` and `--json`. `--api /api=http://localhost:3000` forwards a path prefix to a local backend (`--api-strip` removes the prefix first), `--inject file.css` adds a CSS or JS file from the served folder to every page, and `--console` prints the page's console messages and uncaught errors. Options you always use can live in a `live-server-se.json` file in the folder you run the command from; command line options win over it. Self-signed certificates are cached in `~/.live-server-se/certs`. Ctrl+C or a termination signal stops the server and any process it started.
 
 For agents and scripts, use `--no-open --json`: stdout then carries one JSON object per line, and the first `ready` event holds the URL.
 

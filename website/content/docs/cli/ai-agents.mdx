@@ -26,9 +26,20 @@ live-server-se ./site --port 0 --no-open --json
 | `ready`   | `url`, `root`, `mode` | The server answers on `url`                                                 |
 | `log`     | `message`             | A reload, a request with `--log-requests`, or output from PHP or the script |
 | `error`   | `message`             | Startup failed. The process exits with code 1                               |
+| `console` | `level`, `message`    | With `--console`: the page called `console.log/info/warn/error` or threw    |
 | `stopped` |                       | After a signal, just before exit                                            |
 
-Add `--quiet` to drop `log` events and keep only `ready`, `error` and `stopped`.
+Add `--quiet` to drop `log` events and keep only `ready`, `error` and `stopped`, plus `console` events at the `error` level.
+
+## Read the page's console
+
+Add `--console` so an agent sees what the page prints without opening devtools. Every `console.log`, `console.info`, `console.warn`, `console.error`, uncaught error and unhandled promise rejection arrives as a `console` event:
+
+```json
+{"event":"console","time":"2026-12-17T09:12:44.031Z","level":"error","message":"Uncaught TypeError: cart is undefined"}
+```
+
+Messages are cut at 4,000 characters, and a page can send at most 20 per second. The page must load the live reload client, so a strict Content Security Policy can block it.
 
 ## Example: Node.js
 
