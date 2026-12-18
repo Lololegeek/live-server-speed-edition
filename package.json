@@ -409,7 +409,7 @@
     "@types/node": "^20.5.0",
     "@types/qrcode": "^1.5.6",
     "@types/vscode": "1.85.0",
-    "@types/ws": "^8.5.4",
+    "@types/ws": "^8.18.2",
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.28.2",
     "prettier": "^3.9.10",
@@ -419,12 +419,12 @@
     "vite": "^8.3.5"
   },
   "dependencies": {
-    "chokidar": "^3.5.3",
-    "express": "^5.1.0",
+    "chokidar": "^6.0.1",
+    "express": "^5.3.0",
     "http-proxy": "^1.18.1",
     "qrcode": "^1.5.4",
-    "selfsigned": "^2.1.1",
-    "ws": "^8.13.0"
+    "selfsigned": "^5.5.0",
+    "ws": "^8.23.2"
   },
   "capabilities": {
     "untrustedWorkspaces": {
