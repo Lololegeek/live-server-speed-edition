@@ -8,12 +8,23 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 5
+    ignore:
+      # @types/vscode must match engines.vscode in package.json, or vsce
+      # refuses to package. Raise both together by hand.
+      - dependency-name: "@types/vscode"
+      # @types/node follows the oldest Node version CI tests (20).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Minor and patch updates come together. Each major update gets its
+      # own pull request, so one breaking change doesn't hold back the rest.
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
       runtime-dependencies:
         dependency-type: production
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /website
     schedule:
