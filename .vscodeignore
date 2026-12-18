@@ -18,6 +18,7 @@ packages/**
 TODO.md
 IDEAS.md
 setupinyourpc.md
+CONTRIBUTING.md
 package-lock.json
 
 node_modules/**
