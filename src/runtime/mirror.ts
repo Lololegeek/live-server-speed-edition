@@ -5,6 +5,15 @@ import chokidar from "chokidar";
 import { inside } from "../core/paths";
 import { CoalescingQueue } from "../core/coalescingQueue";
 
+// On Windows a dev server that was just stopped can hold files in the copy
+// for a moment, so deleting it fails with EBUSY or EPERM. Node retries those.
+export const REMOVE_COPY = {
+  recursive: true,
+  force: true,
+  maxRetries: 10,
+  retryDelay: 100,
+} as const;
+
 export async function mirror(
   root: string,
   log: (m: string) => void,
@@ -75,7 +84,7 @@ export async function mirror(
   try {
     await copy(root, destination);
   } catch (error) {
-    await fs.promises.rm(temporary, { recursive: true, force: true });
+    await fs.promises.rm(temporary, REMOVE_COPY);
     throw error;
   }
   const watcher = chokidar.watch(root, {
@@ -129,7 +138,7 @@ export async function mirror(
       closed = true;
       await watcher.close();
       await queue.flush();
-      await fs.promises.rm(temporary, { recursive: true, force: true });
+      await fs.promises.rm(temporary, REMOVE_COPY);
     },
   };
 }
