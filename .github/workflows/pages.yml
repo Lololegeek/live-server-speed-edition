@@ -2,9 +2,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'src/cli/help.ts', '.github/workflows/pages.yml']
+    paths: ['website/**', 'src/cli/help.ts', 'CHANGELOG.md', '.github/workflows/pages.yml']
   pull_request:
-    paths: ['website/**', 'src/cli/help.ts', '.github/workflows/pages.yml']
+    paths: ['website/**', 'src/cli/help.ts', 'CHANGELOG.md', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
