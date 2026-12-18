@@ -49,6 +49,8 @@ The first line on stdout is a `ready` event with the `url` to load. Edits reload
 | `--https`, `--cert <file>`, `--key <file>`            | Serve over HTTPS, self-signed unless you give a certificate        |
 | `--header "K: V"`                                     | Add a response header (repeatable)                                 |
 | `--no-spa`                                            | Return 404 instead of index.html for unknown routes                |
+| `--api <p=url>`, `--api-strip <p=url>`                | Forward a path prefix such as /api to a localhost backend          |
+| `--inject <file>`                                     | Add a CSS or JS file from the folder to every page                 |
 | `--php`, `--php-path <bin>`                           | Run PHP files through the PHP built-in server                      |
 | `--proxy <url>`                                       | Put live reload in front of a localhost server you run             |
 | `--script <name>`, `--upstream <url>`, `--pm <name>`  | Run a package.json script and proxy it (npm, pnpm, yarn or bun)    |
@@ -56,8 +58,22 @@ The first line on stdout is a `ready` event with the `url` to load. Edits reload
 | `--debounce <ms>`, `--poll`, `--no-watch`             | Tune or turn off file watching                                     |
 | `--open`, `--no-open`                                 | Open the default browser or not                                    |
 | `--json`, `--log-requests`, `-q, --quiet`             | Output for scripts, request logs, or only the URL and errors       |
+| `--console`                                           | Print the page's console messages and uncaught errors              |
+| `--config <file>`, `--no-config`                      | Read options from a JSON file, or ignore live-server-se.json       |
+| `init [folder] [options] [--force]`                   | Save the folder and options to live-server-se.json                 |
 | `-v, --version`, `-h, --help`                         | Version and full help                                              |
 | `install-extension [--editor <name>] [--vsix <file>]` | Install or update the VS Code extension                            |
+
+## Config file
+
+Options you always use can live in `live-server-se.json` in the folder you run the command from. Command line options win over it. `init` writes it from a command you already use:
+
+```bash
+live-server-se init ./site --port 8080 --no-open
+live-server-se   # same as live-server-se ./site --port 8080 --no-open
+```
+
+A file found this way cannot set `script`, `php-path` or `pm`, which start programs; pass it with `--config` to allow them.
 
 Full documentation: https://lololegeek.github.io/live-server-speed-edition/docs/cli/
 

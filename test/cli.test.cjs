@@ -380,3 +380,60 @@ test("CLI config schema lists every option a config file can set", () => {
     ),
   );
 });
+
+test("CLI init saves the folder and options to a config file the next run reads", async (t) => {
+  const { initCommand, configFromArgs, SCHEMA_URL } = require("../dist/cli/init");
+  const { findConfig, CONFIG_FILE } = require("../dist/cli/configFile");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "se-init-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // No options: a starter file with the defaults.
+  assert.deepEqual(configFromArgs([]), { $schema: SCHEMA_URL, port: 5500, open: true });
+
+  const argv = [
+    "./site", "-p", "8080", "--no-open", "--no-spa", "--header", "X-A: 1",
+    "--header=X-B: 2", "--ignore", "a/**,b/**", "--api", "/api=http://localhost:3000",
+    "--api-strip=/v1=http://localhost:4000", "--console", "-q",
+  ];
+  const out = [];
+  assert.equal(initCommand(argv, dir, (s) => out.push(s)), 0);
+  const file = path.join(dir, CONFIG_FILE);
+  const data = JSON.parse(await fs.readFile(file, "utf8"));
+  assert.deepEqual(data, {
+    $schema: SCHEMA_URL,
+    root: "./site",
+    port: 8080,
+    open: false,
+    spa: false,
+    headers: { "X-A": "1", "X-B": "2" },
+    ignore: ["a/**", "b/**"],
+    api: ["/api=http://localhost:3000"],
+    "api-strip": ["/v1=http://localhost:4000"],
+    console: true,
+    quiet: true,
+  });
+  assert.match(out.join(""), /Run live-server-se in this folder/);
+
+  // The next run reads the same options back.
+  const config = findConfig(undefined, false, dir);
+  const saved = parseArgs(config.argv);
+  const direct = parseArgs(argv);
+  for (const key of ["port", "open", "spa", "headers", "ignored", "api", "console", "quiet"])
+    assert.deepEqual(saved[key], direct[key], key);
+  assert.equal(config.root, path.join(dir, "site"));
+
+  // An existing file is kept unless --force is given.
+  assert.throws(() => initCommand([], dir, () => {}), /already exists/);
+  assert.equal(initCommand(["--force", "--php"], dir, () => {}), 0);
+  assert.deepEqual(JSON.parse(await fs.readFile(file, "utf8")), { $schema: SCHEMA_URL, php: true });
+
+  // Options that start a program are saved, with a note on how to run them.
+  const notes = [];
+  initCommand(["--force", "--script", "dev", "--upstream", "http://localhost:5173"], dir, (s) => notes.push(s));
+  assert.match(notes.join(""), /--config live-server-se\.json/);
+
+  // Typos and command line only options fail before anything is written.
+  assert.throws(() => configFromArgs(["--prot", "1"]), ArgsError);
+  assert.throws(() => configFromArgs(["--config", "x.json"]), /cannot be saved/);
+  assert.throws(() => configFromArgs(["--port", "99999"]), ArgsError);
+});
