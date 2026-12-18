@@ -25,7 +25,7 @@ The original main-branch roadmap is preserved below, with its current implementa
 
 - [x] Translate setup wizard into all ten supported languages.
 - [x] Translate session management, launch profiles, injection prompts, extension errors and the WebView file information panel.
-- [ ] Translate diagnostics thrown by the shared runtime (development server readiness, occupied upstream port), which the CLI also prints.
+- [x] Translate diagnostics thrown by the shared runtime (development server readiness, occupied upstream port, invalid settings, ports in use) in the extension; the CLI keeps English.
 - [ ] Additional real framework/monorepo integration fixtures beyond Vite React TSX.
 - [x] Progress/cancellation UI during initial copy and build readiness.
 - [x] Restore browser state beyond scroll position (form values, focus and cursor).

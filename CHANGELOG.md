@@ -15,6 +15,7 @@
 ### Changed
 
 - Session management, launch profiles, injected file prompts, extension errors and the WebView file information panel now follow the extension language in all ten supported languages.
+- Errors from the server runtime (busy or forbidden port, development server not ready, invalid headers, API routes, injected files, server root or entry file) are shown in the extension language too. The logs and the CLI keep the English text.
 
 ## 1.3.1
 

@@ -1,5 +1,6 @@
 import * as net from "net";
 import * as os from "os";
+import { CodedError } from "./errors";
 export async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const s = net.createServer();
@@ -36,6 +37,9 @@ export function localTarget(value: string): URL {
     url.username ||
     url.password
   )
-    throw new Error("Use an HTTP(S) localhost URL for the upstream server.");
+    throw new CodedError(
+      "errUpstreamNotLocal",
+      "Use an HTTP(S) localhost URL for the upstream server.",
+    );
   return url;
 }

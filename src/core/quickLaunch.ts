@@ -3,6 +3,7 @@ import * as path from "path";
 import { Launch } from "./types";
 import { inside } from "./paths";
 import { detectProject } from "../projectDetector";
+import { CodedError } from "./errors";
 export interface QuickSettings {
   root: string;
   entry: string;
@@ -42,7 +43,11 @@ export function quickLaunch(
         : ""),
   );
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory())
-    throw new Error("Server root does not exist: " + root);
+    throw new CodedError(
+      "errRootMissing",
+      "Server root does not exist: " + root,
+      [root],
+    );
   let entry = settings.entry;
   if (
     !entry &&
@@ -61,9 +66,13 @@ export function quickLaunch(
         : "index.html"
       : "";
   if (entry && !inside(root, path.resolve(root, entry)))
-    throw new Error("Entry file is outside the server root.");
+    throw new CodedError(
+      "errEntryOutsideRoot",
+      "Entry file is outside the server root.",
+    );
   if (mode === "framework" && !project.devScript)
-    throw new Error(
+    throw new CodedError(
+      "errNoDevScript",
       "No development script found. Use Configure Server to select a script.",
     );
   return {

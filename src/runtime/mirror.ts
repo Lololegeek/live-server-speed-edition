@@ -4,6 +4,7 @@ import * as path from "path";
 import chokidar from "chokidar";
 import { inside } from "../core/paths";
 import { CoalescingQueue } from "../core/coalescingQueue";
+import { cancelled } from "../core/errors";
 
 // On Windows a dev server that was just stopped can hold files in the copy
 // for a moment, so deleting it fails with EBUSY or EPERM. Node retries those.
@@ -34,7 +35,7 @@ export async function mirror(
     const tasks = [{ source, target }];
     let cursor = 0;
     while (cursor < tasks.length) {
-      if (options.signal?.aborted) throw new Error("Startup cancelled");
+      if (options.signal?.aborted) throw cancelled();
       const batch = tasks.slice(cursor, cursor + 16);
       cursor += batch.length;
       const results = await Promise.allSettled(

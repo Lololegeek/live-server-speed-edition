@@ -8,6 +8,7 @@ import { quickStart } from "./commands/quickStart";
 import { setup } from "./commands/setup";
 import { detectProject } from "./projectDetector";
 import { Launch } from "./core/types";
+import { describeError } from "./core/errors";
 let controller: SessionManager | undefined;
 export function activate(context: vscode.ExtensionContext) {
   const app = new SessionManager(context);
@@ -22,7 +23,7 @@ export function activate(context: vscode.ExtensionContext) {
           try {
             await fn(uri);
           } catch (error) {
-            vscode.window.showErrorMessage(String(error));
+            vscode.window.showErrorMessage(describeError(error, t));
           }
         },
       ),
