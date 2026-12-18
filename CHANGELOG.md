@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- CLI: `--api` and `--api-strip` forward a path prefix to a localhost backend, like the extension's `apiProxy` setting.
+- CLI: `--inject` adds CSS or JS files from the served folder to every page.
+- CLI: `--console` prints the page's console messages and uncaught errors; with `--json` they arrive as `console` events with `level` and `message`.
+
 ## 1.3.1
 
 ### Added

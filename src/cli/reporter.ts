@@ -2,6 +2,7 @@ export interface Reporter {
   log(message: string): void;
   ready(info: { url: string; root: string; mode: string }): void;
   error(message: string): void;
+  console(level: string, message: string): void;
   stopped(): void;
 }
 
@@ -25,6 +26,10 @@ export function textReporter(
       stdout(url);
     },
     error: (m) => stderr("Error: " + m),
+    console: (level, message) => {
+      if (!quiet || level === "error")
+        stderr(`[browser ${level}] ${message.replace(/[\r\n]+/g, " ")}`);
+    },
     stopped: () => {
       if (!quiet) stderr("Server stopped.");
     },
@@ -41,6 +46,9 @@ export function jsonReporter(quiet: boolean, stdout = out): Reporter {
     },
     ready: (info) => emit("ready", info),
     error: (message) => emit("error", { message }),
+    console: (level, message) => {
+      if (!quiet || level === "error") emit("console", { level, message });
+    },
     stopped: () => emit("stopped"),
   };
 }

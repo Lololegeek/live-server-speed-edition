@@ -1,3 +1,9 @@
+export interface CliApiRoute {
+  prefix: string;
+  target: string;
+  stripPrefix: boolean;
+}
+
 export interface CliArgs {
   root: string;
   port: number;
@@ -16,6 +22,9 @@ export interface CliArgs {
   upstream?: string;
   packageManager: string;
   headers: Record<string, string>;
+  api: CliApiRoute[];
+  inject: string[];
+  console: boolean;
   ignored: string[];
   extensions: string[];
   debounce: number;
@@ -32,7 +41,13 @@ export class ArgsError extends Error {}
 
 type Kind = "flag" | "value" | "list";
 interface Spec {
-  key: keyof CliArgs | "noOpen" | "noSpa" | "noWatch" | "header";
+  key:
+    | keyof CliArgs
+    | "noOpen"
+    | "noSpa"
+    | "noWatch"
+    | "header"
+    | "apiStrip";
   kind: Kind;
 }
 
@@ -57,6 +72,10 @@ const OPTIONS: Record<string, Spec> = {
   "--upstream": { key: "upstream", kind: "value" },
   "--pm": { key: "packageManager", kind: "value" },
   "--header": { key: "header", kind: "list" },
+  "--api": { key: "api", kind: "list" },
+  "--api-strip": { key: "apiStrip", kind: "list" },
+  "--inject": { key: "inject", kind: "list" },
+  "--console": { key: "console", kind: "flag" },
   "--ignore": { key: "ignored", kind: "list" },
   "--ext": { key: "extensions", kind: "list" },
   "--debounce": { key: "debounce", kind: "value" },
@@ -85,6 +104,9 @@ export function defaults(): CliArgs {
     phpPath: "php",
     packageManager: "npm",
     headers: {},
+    api: [],
+    inject: [],
+    console: false,
     ignored: [],
     extensions: [],
     debounce: 50,
@@ -114,6 +136,19 @@ function header(value: string): [string, string] {
   return [value.slice(0, at).trim(), value.slice(at + 1).trim()];
 }
 
+function route(name: string, value: string, stripPrefix: boolean) {
+  const at = value.indexOf("=");
+  if (at < 1 || at === value.length - 1)
+    throw new ArgsError(
+      `${name} expects "/prefix=http://localhost:port", got "${value}".`,
+    );
+  return {
+    prefix: value.slice(0, at).trim(),
+    target: value.slice(at + 1).trim(),
+    stripPrefix,
+  };
+}
+
 function apply(args: CliArgs, spec: Spec, name: string, value?: string) {
   switch (spec.key) {
     case "noOpen":
@@ -130,6 +165,10 @@ function apply(args: CliArgs, spec: Spec, name: string, value?: string) {
       args.headers[k] = v;
       return;
     }
+    case "api":
+    case "apiStrip":
+      args.api.push(route(name, value!, spec.key === "apiStrip"));
+      return;
     case "port":
       args.port = integer(name, value!, 0, 65535);
       return;
@@ -138,6 +177,7 @@ function apply(args: CliArgs, spec: Spec, name: string, value?: string) {
       return;
     case "ignored":
     case "extensions":
+    case "inject":
       args[spec.key].push(
         ...value!
           .split(",")

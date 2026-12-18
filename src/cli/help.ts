@@ -19,6 +19,12 @@ Server:
       --key <file>       TLS private key (PEM), with --cert
       --header "K: V"    Add a response header (repeatable)
       --no-spa           Return 404 instead of index.html for unknown routes
+      --api <p=url>      Forward a path prefix to a localhost backend, keeping
+                         the prefix (repeatable, e.g. /api=http://localhost:3000)
+      --api-strip <p=url>
+                         Same, but remove the prefix before forwarding
+      --inject <file>    Add a CSS or JS file from the served folder to every
+                         page (repeatable, comma separated)
 
 Runtimes (default: static files):
       --php              Run PHP files through the PHP built-in server
@@ -40,6 +46,8 @@ Output:
       --no-open          Do not open a browser (for scripts and AI agents)
       --json             Print one JSON line per event on stdout
       --log-requests     Log every request
+      --console          Forward the page's console.log/info/warn/error and
+                         uncaught errors (JSON: "console" events)
   -q, --quiet            Only print the URL and errors
   -v, --version          Print the version
   -h, --help             Print this help
@@ -50,5 +58,6 @@ Examples:
   live-server-se --port 0 --no-open --json      # agents: read the "url" field
   live-server-se . --php
   live-server-se . --script dev --upstream http://localhost:5173
+  live-server-se . --api /api=http://localhost:3000 --console
   live-server-se install-extension
 `;
