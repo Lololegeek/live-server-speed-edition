@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- CLI: `--api` and `--api-strip` forward a path prefix to a localhost backend, like the extension's `apiProxy` setting.
+- CLI: `--inject` adds CSS or JS files from the served folder to every page.
+- CLI: `--console` prints the page's console messages and uncaught errors; with `--json` they arrive as `console` events with `level` and `message`.
+- CLI: `live-server-se.json` in the current folder, or a file passed with `--config`, holds default options; command line options win, and `--no-config` ignores the file. A file found by itself cannot set `script`, `php-path` or `pm`.
+- Extension: VS Code completes and checks `live-server-se.json` with the new JSON schema in `schemas/`.
+
 ### Changed
 
 - Session management, launch profiles, injected file prompts, extension errors and the WebView file information panel now follow the extension language in all ten supported languages.
