@@ -64,3 +64,33 @@ Only one of `--php`, `--proxy` and `--script` can be used at a time. Without any
 | `-q, --quiet`    | off     | Only print the URL and errors                                                  |
 | `-v, --version`  |         | Print the version                                                              |
 | `-h, --help`     |         | Print the help                                                                 |
+
+## Config file
+
+Put the options you always use in `live-server-se.json` in the folder you run the command from. The CLI reads it on its own, and options on the command line win over the file.
+
+```json
+{
+  "root": "public",
+  "port": 8080,
+  "open": false,
+  "headers": { "Cache-Control": "no-store" },
+  "ignore": ["dist/**", "tmp/**"],
+  "api": ["/api=http://localhost:3000"]
+}
+```
+
+- Keys are the long option names without `--`: `port`, `lan`, `entry`, `ignore`, `api-strip` and so on. `root` is the folder to serve.
+- Flags take `true` or `false`. `"open": false`, `"spa": false` and `"watch": false` work like `--no-open`, `--no-spa` and `--no-watch`.
+- Repeatable options take an array. `headers` also takes an object of header names and values.
+- `root`, `cert` and `key` are relative to the file's own folder.
+- List options from the file and from the command line add up.
+
+With the VS Code extension installed, the editor completes and checks the keys of `live-server-se.json`. In other editors, add `"$schema": "https://raw.githubusercontent.com/Lololegeek/live-server-speed-edition/main/schemas/live-server-se.schema.json"` to the file.
+
+| Option            | Description                                                       |
+| ----------------- | ----------------------------------------------------------------- |
+| `--config <file>` | Read options from this JSON file instead of `live-server-se.json` |
+| `--no-config`     | Ignore `live-server-se.json` in the current folder                |
+
+A `live-server-se.json` that the CLI finds by itself may come with a project you just cloned, so it cannot set `script`, `php-path` or `pm`, which start programs. Pass the file with `--config` to allow them.

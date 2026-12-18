@@ -8,6 +8,7 @@ import { launch } from "../runtime/launch";
 import { entryUrl } from "../core/paths";
 import { Running } from "../core/types";
 import { installExtension } from "./extension/command";
+import { findConfig } from "./configFile";
 
 export interface Started {
   url: string;
@@ -39,8 +40,18 @@ export async function run(
       process.exitCode = await installExtension(argv.slice(1));
       return undefined;
     }
-    const args = parseArgs(argv);
+    let args = parseArgs(argv);
     reporter = args.json ? jsonReporter(args.quiet) : textReporter(args.quiet);
+    const config =
+      args.help || args.version
+        ? undefined
+        : findConfig(args.config, args.noConfig, cwd);
+    if (config) {
+      args = parseArgs([...config.argv, ...argv]);
+      if (config.root && !args.rootGiven) args.root = config.root;
+    }
+    reporter = args.json ? jsonReporter(args.quiet) : textReporter(args.quiet);
+    if (config) reporter.log("Using config " + config.file);
     if (args.help) {
       process.stdout.write(USAGE);
       return undefined;
