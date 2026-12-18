@@ -410,13 +410,13 @@
     "@types/qrcode": "^1.5.6",
     "@types/vscode": "1.85.0",
     "@types/ws": "^8.18.2",
-    "@vscode/vsce": "^4.1.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.2.0",
-    "vite": "^8.3.5"
+    "vite": "^8.4.3"
   },
   "dependencies": {
     "chokidar": "^3.5.3",
